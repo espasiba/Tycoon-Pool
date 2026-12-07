@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -142,9 +141,9 @@ h1 {
     content: "";
     position: absolute;
     width: 100%;
-    height: 11px;
+    height: 15px;
     background: var(--ball-color);
-    top: 7px;
+    top: 5px;
     left: 0;
 }
 
@@ -157,18 +156,25 @@ h1 {
 .stripe-maroon  { --ball-color: #7d182a; }
 
 .number {
-    width: 11px;
-    height: 11px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     background: white;
     z-index: 2;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 7px;
+    font-size: 13px;
+    line-height: 1;
     font-weight: bold;
     color: black;
 }
+.number.two { font-size: 11px; letter-spacing: -.4px; }
+
+/* Table réduite (téléphone) : pastilles et chiffres encore plus gros pour rester lisibles */
+.zoom-numbers .number { width: 20px; height: 20px; font-size: 14px; }
+.zoom-numbers .number.two { font-size: 12px; }
+.zoom-numbers .stripe::before { height: 17px; top: 4px; }
 
 /* POSITION DES BOULES */
 
@@ -317,11 +323,13 @@ button:hover {
 .pocket-panel { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .pocket-solids-by-player { display: grid; grid-template-columns: auto auto; gap: 4px; }
 .pocket-balls, .pocket-striped-balls { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 3px; min-height: 30px; }
-.pocket-balls { min-width: 70px; max-width: 80px; padding: 3px; border: 2px solid transparent; border-radius: 10px; }
+.pocket-balls { min-width: 76px; max-width: 88px; padding: 3px; border: 2px solid transparent; border-radius: 10px; }
 .pocket-balls.owner-A { border-color: var(--player-a); background: #b98cf21f; box-shadow: 0 0 8px #b98cf266; }
 .pocket-balls.owner-B { border-color: #6fc3df; background: #6fc3df1f; box-shadow: 0 0 8px #6fc3df66; }
-.pocket-striped-balls { max-width: 164px; min-height: 22px; }
-.mini-ball { width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: bold; color: #111; box-shadow: inset -1px -1px 2px #0004; flex: 0 0 20px; }
+.pocket-striped-balls { max-width: 170px; min-height: 26px; }
+.mini-ball { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; box-shadow: inset -1px -1px 2px #0004; flex: 0 0 24px; }
+.mini-num { display: flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; background: #fff; color: #111; font-size: 12px; line-height: 1; font-weight: bold; }
+.mini-num.two { font-size: 10.5px; letter-spacing: -.3px; }
 .mini-ball.stripe { position: relative; border: 2px solid white; box-sizing: border-box; }
 .mini-ball.stripe::before { content: none; }
 .mini-ball.condemned { filter: grayscale(1); opacity: .35; }
@@ -339,6 +347,7 @@ button:hover {
 .turn-banner.turn-over { --tone: #888; }
 .compact .turn-banner { flex: 1; min-width: 0; padding: 4px; font-size: 12px; display: flex; align-items: center; justify-content: center; }
 .compact .help-btn { width: 26px; height: 26px; font-size: 15px; }
+.compact .view-btn { width: 26px; height: 26px; }
 .compact #score-card-B { order: 3; }
 .compact .score-card { padding: 3px 6px; }
 .compact .score-name { font-size: 11px; margin: 0; }
@@ -350,13 +359,29 @@ button:hover {
 .compact .controls { margin: 0; }
 .compact .controls button { padding: 7px 14px; font-size: 12px; }
 .compact .power-label { display: none; }
-.compact .mini-ball { width: 17px; height: 17px; flex-basis: 17px; font-size: 8px; }
-.compact .pocket-balls { min-width: 44px; max-width: 61px; min-height: 25px; padding: 2px; gap: 2px; }
-.compact .pocket-striped-balls { min-height: 17px; gap: 2px; }
+.compact .mini-ball { width: 22px; height: 22px; flex-basis: 22px; }
+.compact .mini-num { width: 16px; height: 16px; font-size: 11px; }
+.compact .mini-num.two { font-size: 9.5px; }
+.compact .pocket-balls { min-width: 44px; max-width: 61px; min-height: 28px; padding: 2px; gap: 2px; }
+.compact .pocket-striped-balls { min-height: 22px; gap: 2px; }
 
 /* Portrait : trous du milieu sur les côtés, joueur A au-dessus du joueur B */
 .compact .pocket-panel.side { transform: translateY(-50%); }
 .pocket-panel.side .pocket-solids-by-player { grid-template-columns: auto; }
+/* Mode "affichage classique" (bouton loupe / oeil) : chiffres petits d'origine */
+.small-view .stripe::before, .small-view.zoom-numbers .stripe::before { height: 11px; top: 7px; }
+.small-view .number, .small-view.zoom-numbers .number { width: 11px; height: 11px; font-size: 7px; }
+.small-view .number.two, .small-view.zoom-numbers .number.two { font-size: 7px; letter-spacing: 0; }
+.small-view .pocket-balls { min-width: 70px; max-width: 80px; }
+.small-view .pocket-striped-balls { max-width: 164px; min-height: 22px; }
+.small-view .mini-ball { width: 20px; height: 20px; flex-basis: 20px; }
+.small-view .mini-num { width: 14px; height: 14px; font-size: 9px; }
+.small-view .mini-num.two { font-size: 8px; }
+.small-view.compact .mini-ball { width: 17px; height: 17px; flex-basis: 17px; }
+.small-view.compact .mini-num { width: 12px; height: 12px; font-size: 8px; }
+.small-view.compact .mini-num.two { font-size: 7px; }
+.small-view.compact .pocket-balls { min-height: 25px; }
+.small-view.compact .pocket-striped-balls { min-height: 17px; }
 .compact .pocket-panel.side .pocket-balls { min-width: 44px; max-width: 44px; }
 .pocket-panel.side .pocket-striped-balls { max-width: 44px; }
 
@@ -368,6 +393,12 @@ button:hover {
 
 /* BOUTON D'AIDE ET FENÊTRE DES RÈGLES */
 button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
+.view-btn { flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid #d6b17c; color: #d6b17c; display: inline-flex; align-items: center; justify-content: center; }
+.view-btn svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.view-btn .ic-eye { display: none; }
+.small-view .view-btn .ic-eye { display: block; }
+.small-view .view-btn .ic-lens { display: none; }
+.view-btn[aria-pressed="true"] { background: #d6b17c33; }
 .help-btn { flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid #d6b17c; color: #d6b17c; font-size: 19px; font-weight: bold; line-height: 1; }
 .rules-overlay { position: fixed; inset: 0; z-index: 12; background: #000b; display: flex; padding: 16px; overflow-y: auto; }
 .rules-overlay[hidden] { display: none; }
@@ -457,6 +488,7 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
 <div class="hud" id="hud">
 <div class="turn-wrap">
     <div class="turn-banner" id="turnBanner">Tour de A</div>
+    <button class="view-btn" id="viewBtn" type="button" aria-label="Basculer entre chiffres agrandis et affichage classique" title="Chiffres agrandis / affichage classique" aria-pressed="true" onclick="toggleView()"><svg class="ic-lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/><path d="M7.5 10h5M10 7.5v5"/></svg><svg class="ic-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button class="help-btn" id="helpBtn" type="button" aria-label="Règles du jeu" onclick="openRules()">?</button>
 </div>
 <div class="scoreboard" id="scoreboard">
@@ -716,9 +748,9 @@ function renderScoreboard() {
 function miniBallHTML(item, condemned = false) {
     const stripe = item.number >= 9 && item.number <= 15;
     const color = ballColors[item.number] || "#ccc";
-    const style = stripe ? `background:linear-gradient(white 0 32%, ${color} 32% 68%, white 68%);` : `background:${color};${item.number === 8 ? "color:white;" : ""}`;
+    const style = stripe ? `background:linear-gradient(white 0 22%, ${color} 22% 78%, white 78%);` : `background:${color};${item.number === 8 ? "color:white;" : ""}`;
     const title = `Boule ${item.number}, empochée par ${item.player}${condemned ? " (condamnée)" : ""}`;
-    return `<span class="mini-ball ${stripe ? "stripe" : ""} ${condemned ? "condemned" : ""}" style="${style}" title="${title}">${item.number}</span>`;
+    return `<span class="mini-ball ${stripe ? "stripe" : ""} ${condemned ? "condemned" : ""}" style="${style}" title="${title}"><span class="mini-num${item.number > 9 ? " two" : ""}">${item.number}</span></span>`;
 }
 
 function renderPocketPanels() {
@@ -1061,6 +1093,7 @@ function layoutBoard() {
         left = compact ? (viewW - tableW) / 2 : Math.max(0, Math.min(55, (viewW - tableW) / 2));
         boardW = tableW + 2 * left;
     }
+    document.body.classList.toggle("zoom-numbers", boardScale < 0.7);
     boardH = tableH + 2 * row;
 
     board.style.width = boardW + "px";
@@ -1095,7 +1128,7 @@ function layoutBoard() {
             // En paysage sur mobile, ils s'étendent vers l'extérieur de la table
             const anchor = i === 0 && wide ? { right: Math.max(0, boardW - center - 45) + "px" }
                 : i === 2 && wide ? { left: Math.max(0, center - 45) + "px" }
-                : { left: Math.max(82, Math.min(boardW - 82, center)) + "px", transform: "translateX(-50%)" };
+                : { left: Math.max(92, Math.min(boardW - 92, center)) + "px", transform: "translateX(-50%)" };
             place(i, { ...anchor, bottom: above });
             place(i + 3, { ...anchor, top: below });
         });
@@ -1594,6 +1627,7 @@ window.addEventListener("keydown", (e) => {
 
 /* DÉMARRAGE */
 
+document.querySelectorAll(".ball .number").forEach(n => n.classList.toggle("two", n.textContent.length > 1));
 initializeBalls();
 
 // Sauvegarde des positions initiales
@@ -1605,6 +1639,20 @@ balls.forEach(ball => {
 instruction.textContent = defaultInstruction();
 setScore("A", 0, true);
 setScore("B", 0, true);
+function applyView() {
+    let small = false;
+    try { small = localStorage.getItem("tycoonView") === "small"; } catch (e) {}
+    document.body.classList.toggle("small-view", small);
+    const b = document.getElementById("viewBtn");
+    if (b) b.setAttribute("aria-pressed", small ? "false" : "true");
+}
+function toggleView() {
+    const small = !document.body.classList.contains("small-view");
+    try { localStorage.setItem("tycoonView", small ? "small" : "large"); } catch (e) {}
+    applyView();
+    layoutBoard();
+}
+applyView();
 renderPocketPanels();
 layoutBoard();
 updateCue();
