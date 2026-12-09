@@ -399,6 +399,29 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
 .small-view .view-btn .ic-eye { display: block; }
 .small-view .view-btn .ic-lens { display: none; }
 .view-btn[aria-pressed="true"] { background: #d6b17c33; }
+.menu-btn svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.compact .turn-wrap { flex-wrap: wrap; justify-content: center; align-content: center; gap: 3px; }
+.compact .turn-banner { flex: 1 1 100%; font-size: 11px; line-height: 1.1; padding: 3px 2px; }
+.compact .help-btn, .compact .view-btn { width: 24px; height: 24px; font-size: 14px; }
+.mode-window h3 { margin-top: 18px; }
+}
+.choice-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice { flex: 1 1 120px; padding: 11px 14px; border: 1px solid #555; background: #2f2f2f; color: #ddd; font-size: 15px; }
+.choice[aria-pressed="true"] { border-color: #d6b17c; background: #d6b17c33; color: #fff; }
+.mode-actions { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
+.mode-actions button { flex: 1 1 140px; padding: 12px 16px; font-size: 16px; }
+.mode-actions .primary { background: #d6b17c; color: #1a1a1a; font-weight: bold; }
+.mode-actions .primary:hover { background: #e4c493; }
+.mode-note { margin-top: 12px; font-size: 13px; color: #999; line-height: 1.4; }
+@media (max-height: 560px) {
+    .mode-window { padding: 12px 18px 14px; }
+    .mode-window h2 { font-size: 18px; }
+    .mode-window h3 { margin-top: 8px; margin-bottom: 4px; }
+    .choice { padding: 6px 10px; font-size: 14px; }
+    .mode-actions { margin-top: 12px; }
+    .mode-actions button { padding: 8px 14px; font-size: 15px; }
+    .mode-note { display: none; }
+}
 .help-btn { flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid #d6b17c; color: #d6b17c; font-size: 19px; font-weight: bold; line-height: 1; }
 .rules-overlay { position: fixed; inset: 0; z-index: 12; background: #000b; display: flex; padding: 16px; overflow-y: auto; }
 .rules-overlay[hidden] { display: none; }
@@ -488,6 +511,7 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
 <div class="hud" id="hud">
 <div class="turn-wrap">
     <div class="turn-banner" id="turnBanner">Tour de A</div>
+    <button class="view-btn menu-btn" id="menuBtn" type="button" aria-label="Menu : mode de jeu et niveau" title="Mode de jeu" onclick="openMenu()"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="view-btn" id="viewBtn" type="button" aria-label="Basculer entre chiffres agrandis et affichage classique" title="Chiffres agrandis / affichage classique" aria-pressed="true" onclick="toggleView()"><svg class="ic-lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/><path d="M7.5 10h5M10 7.5v5"/></svg><svg class="ic-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button class="help-btn" id="helpBtn" type="button" aria-label="Règles du jeu" onclick="openRules()">?</button>
 </div>
@@ -581,6 +605,36 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
     <svg viewBox="0 0 24 24"><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15V4a2 2 0 1 1 4 0v5.5"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1" fill="none"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2" fill="none"/></svg>
 </div>
 
+<div class="rules-overlay" id="modeOverlay" hidden>
+    <div class="rules-window mode-window" role="dialog" aria-modal="true" aria-labelledby="modeTitle">
+        <button class="close-btn" id="modeClose" type="button" aria-label="Fermer le menu" onclick="closeMenu()" hidden>×</button>
+        <h2 id="modeTitle">Billard Tycoon</h2>
+        <h3>Mode de jeu</h3>
+        <div class="choice-row" id="modeChoices">
+            <button class="choice" type="button" data-mode="two">2 joueurs</button>
+            <button class="choice" type="button" data-mode="ai">Contre Espasibot</button>
+        </div>
+        <div id="aiOptions">
+            <h3>Niveau d'Espasibot</h3>
+            <div class="choice-row" id="levelChoices">
+                <button class="choice" type="button" data-level="easy">Facile</button>
+                <button class="choice" type="button" data-level="normal">Normal</button>
+                <button class="choice" type="button" data-level="hard">Difficile</button>
+            </div>
+            <h3>Qui commence ?</h3>
+            <div class="choice-row" id="firstChoices">
+                <button class="choice" type="button" data-first="me">Moi</button>
+                <button class="choice" type="button" data-first="ai">Espasibot</button>
+            </div>
+        </div>
+        <div class="mode-actions">
+            <button class="primary" id="playBtn" type="button" onclick="startFromMenu()">Jouer</button>
+            <button type="button" onclick="openRules()">Règles</button>
+        </div>
+        <p class="mode-note" id="modeNote"></p>
+    </div>
+</div>
+
 <div class="rules-overlay" id="rulesOverlay" hidden>
     <div class="rules-window" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
         <button class="close-btn" id="rulesClose" type="button" aria-label="Fermer les règles" onclick="closeRules()">×</button>
@@ -595,10 +649,784 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
         <div class="end-columns" id="endColumns"></div>
         <div class="end-actions">
             <button onclick="this.blur(); resetGame()">Rejouer</button>
+            <button onclick="closeEndWindow(); openMenu()">Menu</button>
             <button onclick="closeEndWindow()">Voir la table</button>
         </div>
     </div>
 </div>
+
+<script id="tycoon-core">
+/* ===== NOYAU DU JEU (sans aucun accès à la page) =====
+   Physique à pas fixe + règles de scoring.
+   Utilisable sans affichage : tests, simulation, future IA.
+   Les boules sont des objets simples : { number, x, y, vx, vy, active, isWhite }
+   (x, y = coin haut-gauche de la boule ; number 0 = blanche).
+   Les poches sont des objets { balls: [{number, player}], capital: {A, B} }. */
+const TycoonCore = (() => {
+    const BALL_SIZE = 25;
+    const RADIUS = BALL_SIZE / 2;
+    const FRICTION = 0.988;     // par image
+    const RESTITUTION = 0.97;
+    const POWER_BOOST = 1.1;    // multiplie la vitesse du tir
+    const SUBSTEPS = 3;         // sous-étapes par image, contre les traversées de boules
+    const SUB_DT = 1 / SUBSTEPS;
+    const DECAY = Math.pow(FRICTION, SUB_DT);
+    const STOP_SPEED = 0.025;
+
+    /* ===== MODULE BOULE 8 EXCLUSIVE =====
+       Mettre EIGHT_BALL_RULE à false pour désactiver la règle
+       (la 8 ne compte alors ni pour la propriété ni pour les points).
+       Le joueur qui empoche la 8 devient définitivement propriétaire de la poche,
+       qui ne rapporte plus que 8 points. */
+    const EIGHT_BALL_RULE = true;
+    const EIGHT_BALL_POINTS = 8;
+
+    // Joueur qui a verrouillé la poche avec la 8, sinon null
+    function getEightLock(data) {
+        if (!EIGHT_BALL_RULE) return null;
+        const eight = data.balls.find(item => item.number === 8);
+        return eight ? eight.player : null;
+    }
+    /* ===== FIN DU MODULE ===== */
+
+    /* ----- Règles ----- */
+
+    function createPockets() {
+        return Array.from({ length: 6 }, () => ({ balls: [], capital: { A: 0, B: 0 } }));
+    }
+
+    function clearPockets(pockets) {
+        pockets.forEach(data => { data.balls = []; data.capital = { A: 0, B: 0 }; });
+    }
+
+    function clonePockets(pockets) {
+        return pockets.map(data => ({
+            balls: data.balls.map(item => ({ ...item })),
+            capital: { A: data.capital.A, B: data.capital.B }
+        }));
+    }
+
+    function opponent(player) {
+        return player === "A" ? "B" : "A";
+    }
+
+    function getOwner(data) {
+        const lock = getEightLock(data);
+        if (lock) return lock;
+        if (data.capital.A > data.capital.B) return "A";
+        if (data.capital.B > data.capital.A) return "B";
+        return "Neutre";
+    }
+
+    // Boules qui rapportent des points au propriétaire d'une poche
+    function getScoringBalls(data) {
+        if (getEightLock(data)) {
+            return data.balls.filter(item => item.number === 8).map(item => ({ ...item, points: EIGHT_BALL_POINTS }));
+        }
+        return data.balls
+            .filter(item => item.number >= 9 && item.number <= 15)
+            .sort((a, b) => a.number - b.number)
+            .map(item => ({ ...item, points: item.number }));
+    }
+
+    function playerScore(pockets, player) {
+        return pockets
+            .filter(data => getOwner(data) === player)
+            .flatMap(getScoringBalls)
+            .reduce((sum, item) => sum + item.points, 0);
+    }
+
+    // Applique un événement de physique aux poches.
+    // Renvoie null (rien à enregistrer), { type: "scratch" } ou
+    // { type: "pocket", number, pocketIndex, kind } où kind vaut
+    // "steal" | "jackpot" | "deadball" | "gift" | null.
+    function applyEvent(pockets, event, player) {
+        if (event.type === "scratch") return { type: "scratch" };
+        const number = event.ball.number;
+        if (!number) return null;
+
+        const data = pockets[event.pocketIndex];
+        const ownerBefore = getOwner(data);
+        const eightHere = getEightLock(data) !== null; // la 8 est déjà dans cette poche
+        const stake = getScoringBalls(data).reduce((sum, item) => sum + item.points, 0);
+        data.balls.push({ number, player });
+        if (number >= 1 && number <= 7) data.capital[player] += number;
+
+        // Vol : la poche change de propriétaire alors qu'elle rapportait des points
+        const stolen = ownerBefore !== "Neutre" && getOwner(data) !== ownerBefore && stake > 0;
+        let kind = null;
+        if (stolen) kind = "steal";
+        else if (number === 8 && EIGHT_BALL_RULE) kind = "jackpot";
+        else if (eightHere) kind = "deadball";
+        // Cadeau : une rayée dans une poche qui appartient à l'adversaire lui rapporte des points
+        else if (number >= 9 && number <= 15 && ownerBefore !== "Neutre" && ownerBefore !== player) kind = "gift";
+        return { type: "pocket", number, pocketIndex: event.pocketIndex, kind };
+    }
+
+    /* ----- Physique ----- */
+
+    function createConfig(width, height, holeCapture) {
+        return {
+            width,
+            height,
+            holeCapture,
+            pockets: [
+                { x: 7, y: 7 },
+                { x: width / 2, y: 7 },
+                { x: width - 7, y: 7 },
+                { x: 7, y: height - 7 },
+                { x: width / 2, y: height - 7 },
+                { x: width - 7, y: height - 7 }
+            ]
+        };
+    }
+
+    function cloneBalls(balls) {
+        return balls.map(b => ({ number: b.number, x: b.x, y: b.y, vx: b.vx, vy: b.vy, active: b.active, isWhite: b.isWhite }));
+    }
+
+    function shotSpeed(power) {
+        return (3 + power * 12) * POWER_BOOST;
+    }
+
+    function checkPocket(ball, cfg, events) {
+        const centerX = ball.x + RADIUS;
+        const centerY = ball.y + RADIUS;
+
+        for (let i = 0; i < cfg.pockets.length; i++) {
+            const dx = centerX - cfg.pockets[i].x;
+            const dy = centerY - cfg.pockets[i].y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < cfg.holeCapture) {
+                ball.active = false;
+                ball.vx = 0;
+                ball.vy = 0;
+                events.push({ type: ball.isWhite ? "scratch" : "pocket", ball, pocketIndex: i });
+                return;
+            }
+        }
+    }
+
+    function bounceWalls(ball, cfg) {
+        if (ball.x < 0) {
+            ball.x = 0;
+            ball.vx = Math.abs(ball.vx) * RESTITUTION;
+        }
+        if (ball.x > cfg.width - BALL_SIZE) {
+            ball.x = cfg.width - BALL_SIZE;
+            ball.vx = -Math.abs(ball.vx) * RESTITUTION;
+        }
+        if (ball.y < 0) {
+            ball.y = 0;
+            ball.vy = Math.abs(ball.vy) * RESTITUTION;
+        }
+        if (ball.y > cfg.height - BALL_SIZE) {
+            ball.y = cfg.height - BALL_SIZE;
+            ball.vy = -Math.abs(ball.vy) * RESTITUTION;
+        }
+    }
+
+    function collide(balls) {
+        for (let i = 0; i < balls.length; i++) {
+            const a = balls[i];
+            if (!a.active) continue;
+
+            for (let j = i + 1; j < balls.length; j++) {
+                const b = balls[j];
+                if (!b.active) continue;
+
+                const dx = (b.x + RADIUS) - (a.x + RADIUS);
+                const dy = (b.y + RADIUS) - (a.y + RADIUS);
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const minDistance = BALL_SIZE;
+
+                if (distance >= minDistance || distance === 0) continue;
+
+                // Axe de collision
+                const nx = dx / distance;
+                const ny = dy / distance;
+
+                // Séparation des boules qui se chevauchent
+                const overlap = minDistance - distance;
+                a.x -= nx * overlap / 2;
+                a.y -= ny * overlap / 2;
+                b.x += nx * overlap / 2;
+                b.y += ny * overlap / 2;
+
+                // Vitesse relative sur l'axe de collision
+                const relativeVx = b.vx - a.vx;
+                const relativeVy = b.vy - a.vy;
+                const velocityAlongNormal = relativeVx * nx + relativeVy * ny;
+
+                // Ne pas recalculer si elles s'éloignent déjà
+                if (velocityAlongNormal > 0) continue;
+
+                // Impulsion entre deux boules de même masse
+                const impulse = -(1 + RESTITUTION) * velocityAlongNormal / 2;
+                const impulseX = impulse * nx;
+                const impulseY = impulse * ny;
+
+                a.vx -= impulseX;
+                a.vy -= impulseY;
+                b.vx += impulseX;
+                b.vy += impulseY;
+            }
+        }
+    }
+
+    // Avance la physique d'UNE image (pas fixe). Les empochages sont
+    // ajoutés à `events` ; la fonction ne touche à rien d'autre.
+    function stepPhysics(balls, cfg, events) {
+        for (let s = 0; s < SUBSTEPS; s++) {
+            // Déplacement
+            for (const ball of balls) {
+                if (!ball.active) continue;
+                ball.x += ball.vx * SUB_DT;
+                ball.y += ball.vy * SUB_DT;
+            }
+
+            // Poches avant les rebonds
+            for (const ball of balls) {
+                if (ball.active) checkPocket(ball, cfg, events);
+            }
+
+            // Collisions entre boules
+            collide(balls);
+
+            // Rebonds sur les bandes
+            for (const ball of balls) {
+                if (ball.active) bounceWalls(ball, cfg);
+            }
+
+            // Frottement et arrêt des petites vitesses
+            for (const ball of balls) {
+                if (!ball.active) continue;
+                ball.vx *= DECAY;
+                ball.vy *= DECAY;
+                if (Math.abs(ball.vx) < STOP_SPEED) ball.vx = 0;
+                if (Math.abs(ball.vy) < STOP_SPEED) ball.vy = 0;
+            }
+        }
+    }
+
+    function anyMoving(balls) {
+        return balls.some(ball => ball.active && (Math.abs(ball.vx) > 0 || Math.abs(ball.vy) > 0));
+    }
+
+    function allCleared(balls) {
+        return balls.every(ball => ball.isWhite || !ball.active);
+    }
+
+    // Joue un tir jusqu'à l'arrêt complet, sans affichage (modifie balls et pockets).
+    function settle(balls, pockets, cfg, player, maxSteps = 4000) {
+        const result = { steps: 0, pocketed: 0, scratch: false, kinds: [], pots: [] };
+        const events = [];
+        while (result.steps < maxSteps && anyMoving(balls)) {
+            events.length = 0;
+            stepPhysics(balls, cfg, events);
+            result.steps++;
+            for (const event of events) {
+                const outcome = applyEvent(pockets, event, player);
+                if (!outcome) continue;
+                if (outcome.type === "scratch") result.scratch = true;
+                else {
+                    result.pocketed++;
+                    result.pots.push({ number: outcome.number, pocketIndex: outcome.pocketIndex });
+                    if (outcome.kind) result.kinds.push(outcome.kind);
+                }
+            }
+        }
+        return result;
+    }
+
+    // Simule un tir sur des COPIES de l'état (l'original n'est pas modifié).
+    // Renvoie { balls, pockets, scratch, pots, steps } : l'état après le tir.
+    function simulateShot(balls, pockets, cfg, player, angle, power) {
+        const b = cloneBalls(balls);
+        const p = clonePockets(pockets);
+        const white = b.find(ball => ball.isWhite && ball.active);
+        const speed = shotSpeed(power);
+        white.vx = Math.cos(angle) * speed;
+        white.vy = Math.sin(angle) * speed;
+        const result = settle(b, p, cfg, player);
+        return { balls: b, pockets: p, scratch: result.scratch, pots: result.pots, steps: result.steps };
+    }
+
+    return {
+        BALL_SIZE, RADIUS, EIGHT_BALL_RULE, EIGHT_BALL_POINTS,
+        createConfig, cloneBalls, shotSpeed, stepPhysics, anyMoving, allCleared, settle, simulateShot,
+        createPockets, clearPockets, clonePockets, opponent,
+        getEightLock, getOwner, getScoringBalls, playerScore, applyEvent
+    };
+})();
+if (typeof module !== "undefined") module.exports = TycoonCore;
+</script>
+
+<script id="tycoon-ai">
+/* ===== IA « ESPASIBOT » (sans aucun accès à la page) =====
+   Utilise uniquement TycoonCore. Principe :
+   1. tirs candidats géométriques (méthode de la boule fantôme) ;
+   2. probabilité p mesurée par balayage d'angle dans le simulateur,
+      puis convertie avec un écart-type d'erreur sigma ;
+   3. si aucun tir direct n'est assez fiable : « tirer dans le tas » ;
+   4. les finalistes sont évalués par Monte-Carlo (erreurs aléatoires
+      d'angle et de puissance) avec un score d'utilité sur l'état final. */
+const TycoonAI = (() => {
+    const Core = (typeof TycoonCore !== "undefined") ? TycoonCore : require("./tycoon_core.js");
+    const { BALL_SIZE, RADIUS } = Core;
+    const DEG = Math.PI / 180;
+    const COS_MAX_CUT = Math.cos(72 * DEG); // coupe maximale acceptée
+    const POCKET_TOLERANCE = 20;            // largeur utile d'une poche (px), pour la formule rapide
+
+    const LEVELS = {
+        easy:   { key: "easy",   label: "Facile",    sigma: 1.5 * DEG,  sigmaPower: 0.06, scanCount: 5,  finalists: 3, samples: 0,  lambda: 0.3, mu: 0.0, tau: 3, scatterThreshold: 0.20, sigmaOpp: 0.6 * DEG },
+        normal: { key: "normal", label: "Normal",    sigma: 0.5 * DEG,  sigmaPower: 0.03, scanCount: 8,  finalists: 4, samples: 10, lambda: 0.5, mu: 0.5, tau: 0, scatterThreshold: 0.12, sigmaOpp: 0.6 * DEG },
+        hard:   { key: "hard",   label: "Difficile", sigma: 0.25 * DEG, sigmaPower: 0.02, scanCount: 12, finalists: 6, samples: 16, lambda: 0.5, mu: 0.7, tau: 0, scatterThreshold: 0.12, sigmaOpp: 0.6 * DEG }
+    };
+
+    /* ----- Outils ----- */
+
+    function makeRng(seed) {
+        let a = (seed >>> 0) || 1;
+        return function () {
+            a = (a + 0x6D2B79F5) | 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+
+    function gauss(rng) {
+        const u = Math.max(rng(), 1e-12), v = rng();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+
+    function erf(x) { // Abramowitz-Stegun 7.1.26
+        const sign = x < 0 ? -1 : 1;
+        x = Math.abs(x);
+        const t = 1 / (1 + 0.3275911 * x);
+        const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+        return sign * y;
+    }
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const sigmoid = x => 1 / (1 + Math.exp(-x));
+
+    function segDist(px, py, ax, ay, bx, by) {
+        const dx = bx - ax, dy = by - ay;
+        const len2 = dx * dx + dy * dy;
+        let t = len2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+        t = clamp(t, 0, 1);
+        return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+    }
+
+    // Aucune boule (hors `ignore`) à moins de `minDist` du segment parcouru par un centre
+    function pathClear(ax, ay, bx, by, balls, ignore, minDist) {
+        for (const b of balls) {
+            if (!b.active || ignore.includes(b)) continue;
+            if (segDist(b.x + RADIUS, b.y + RADIUS, ax, ay, bx, by) < minDist) return false;
+        }
+        return true;
+    }
+
+    /* ----- Valeur des poches ----- */
+
+    function pocketPoints(data) {
+        return Core.getScoringBalls(data).reduce((sum, item) => sum + item.points, 0);
+    }
+
+    // Points de la poche vus par `player` : + s'il en est propriétaire, − si c'est l'adversaire
+    function pocketValue(data, player) {
+        const owner = Core.getOwner(data);
+        if (owner === "Neutre") return 0;
+        return owner === player ? pocketPoints(data) : -pocketPoints(data);
+    }
+
+    // Variation (pour `viewer`) de la valeur de la poche k quand `shooter` y empoche la boule `number`
+    function gainShot(pockets, k, number, shooter, viewer) {
+        const data = pockets[k];
+        const after = { balls: data.balls.concat([{ number, player: shooter }]), capital: { A: data.capital.A, B: data.capital.B } };
+        if (number >= 1 && number <= 7) after.capital[shooter] += number;
+        return pocketValue(after, viewer) - pocketValue(data, viewer);
+    }
+
+    // Gain immédiat G et gain « stratégique » Gs = G + λ·ΔΦ (poches prises, rayées restantes qui en profitent)
+    function stratGain(balls, pockets, cfg, T, k, shooter, lambda, phi0) {
+        const data = pockets[k];
+        const number = T.number;
+        const after = { balls: data.balls.concat([{ number, player: shooter }]), capital: { A: data.capital.A, B: data.capital.B } };
+        if (number >= 1 && number <= 7) after.capital[shooter] += number;
+        const G = pocketValue(after, shooter) - pocketValue(data, shooter);
+        if (!lambda) return { G, Gs: G };
+        const p2 = pockets.slice();
+        p2[k] = after;
+        const phi1 = potential(balls.filter(b => b !== T), p2, cfg, shooter);
+        return { G, Gs: G + lambda * (phi1 - phi0) };
+    }
+
+    /* ----- Tirs directs (boule fantôme) ----- */
+
+    // pGeo : formule rapide  p ≈ 2Φ(Δθmax/σ) − 1  avec  Δθmax = 2R·w·cosφ / (d1·d2)
+    function quickP(d1, d2, cosPhi, sigma) {
+        const dth = Math.min(0.2, BALL_SIZE * POCKET_TOLERANCE * cosPhi / (Math.max(d1, 20) * Math.max(d2, 20)));
+        return erf(dth / (sigma * Math.SQRT2));
+    }
+
+    // Puissance minimale (conseillée) pour que la cible atteigne la poche
+    function powerFor(d1, d2, cosPhi) {
+        const vNeed = 0.012 * d1 + (0.012 * d2 + 0.4) / (0.985 * Math.max(cosPhi, 0.25));
+        if (vNeed > 16) return null;
+        return clamp(((vNeed / 1.1) - 3) / 12 * 1.12 + 0.03, 0.05, 1);
+    }
+
+    function directCandidates(balls, pockets, cfg, shooter, W, sigma, ignoreWhitePath, lambda) {
+        const out = [];
+        const white = balls.find(b => b.isWhite);
+        const phi0 = lambda ? potential(balls, pockets, cfg, shooter) : 0;
+        for (const T of balls) {
+            if (!T.active || T.isWhite) continue;
+            const tx = T.x + RADIUS, ty = T.y + RADIUS;
+            for (let k = 0; k < cfg.pockets.length; k++) {
+                const P = cfg.pockets[k];
+                const ux = P.x - tx, uy = P.y - ty, d2 = Math.hypot(ux, uy);
+                if (d2 < 1) continue;
+                const nx = ux / d2, ny = uy / d2;
+                const gx = tx - nx * BALL_SIZE, gy = ty - ny * BALL_SIZE;
+                if (gx < RADIUS || gx > cfg.width - RADIUS || gy < RADIUS || gy > cfg.height - RADIUS) continue;
+                const dx = gx - W.x, dy = gy - W.y, d1 = Math.hypot(dx, dy);
+                if (d1 < 1e-6) continue;
+                const cosPhi = (dx * nx + dy * ny) / d1;
+                if (cosPhi < COS_MAX_CUT) continue;
+                if (!pathClear(tx, ty, P.x, P.y, balls, [T, white], BALL_SIZE + 0.5)) continue;
+                if (!ignoreWhitePath && !pathClear(W.x, W.y, gx, gy, balls, [T, white], BALL_SIZE + 1)) continue;
+                const power = powerFor(d1, d2, cosPhi);
+                if (power === null) continue;
+                const { G, Gs } = stratGain(balls, pockets, cfg, T, k, shooter, lambda, phi0);
+                out.push({
+                    T, number: T.number, k, G, Gs, d1, d2, cosPhi,
+                    angle: Math.atan2(dy, dx), power,
+                    pGeo: quickP(d1, d2, cosPhi, sigma)
+                });
+            }
+        }
+        return out;
+    }
+
+    // Tirs « droits » avec la blanche posée où l'on veut (balle en main)
+    function freeShots(balls, pockets, cfg, shooter, sigma, lambda) {
+        const out = [];
+        const white = balls.find(b => b.isWhite);
+        const phi0 = lambda ? potential(balls, pockets, cfg, shooter) : 0;
+        const pocketsXY = cfg.pockets;
+        for (const T of balls) {
+            if (!T.active || T.isWhite) continue;
+            const tx = T.x + RADIUS, ty = T.y + RADIUS;
+            for (let k = 0; k < pocketsXY.length; k++) {
+                const P = pocketsXY[k];
+                const { G, Gs } = stratGain(balls, pockets, cfg, T, k, shooter, lambda, phi0);
+                if (Gs <= 0) continue;
+                const ux = P.x - tx, uy = P.y - ty, d2 = Math.hypot(ux, uy);
+                if (d2 < 1) continue;
+                const nx = ux / d2, ny = uy / d2;
+                const gx = tx - nx * BALL_SIZE, gy = ty - ny * BALL_SIZE;
+                if (gx < RADIUS || gx > cfg.width - RADIUS || gy < RADIUS || gy > cfg.height - RADIUS) continue;
+                if (!pathClear(tx, ty, P.x, P.y, balls, [T, white], BALL_SIZE + 0.5)) continue;
+                for (const d1 of [110, 70, 170, 240]) {
+                    const wx = gx - nx * d1, wy = gy - ny * d1;
+                    if (!validWhiteSpot(wx, wy, balls, cfg, T)) continue;
+                    if (!pathClear(wx, wy, gx, gy, balls, [T, white], BALL_SIZE + 1)) continue;
+                    out.push({ T, number: T.number, k, G, Gs, d1, d2, cosPhi: 1, angle: Math.atan2(ny, nx), power: powerFor(d1, d2, 1) || 1, pGeo: quickP(d1, d2, 1, sigma), white: { x: wx, y: wy } });
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+
+    function validWhiteSpot(x, y, balls, cfg, ignoreBall) {
+        if (x < RADIUS + 1 || x > cfg.width - RADIUS - 1 || y < RADIUS + 1 || y > cfg.height - RADIUS - 1) return false;
+        for (const P of cfg.pockets) if (Math.hypot(x - P.x, y - P.y) < cfg.holeCapture + RADIUS + 6) return false;
+        for (const b of balls) {
+            if (!b.active || b.isWhite || b === ignoreBall) continue;
+            if (Math.hypot(x - (b.x + RADIUS), y - (b.y + RADIUS)) < BALL_SIZE + 2) return false;
+        }
+        return true;
+    }
+
+    /* ----- Test de réussite et balayage d'angle ----- */
+
+    // La cible `number` tombe-t-elle dans la poche k ? (arrêt dès qu'elle est empochée)
+    function potTest(state, number, k, angle, power) {
+        const balls = Core.cloneBalls(state.balls);
+        const white = balls.find(b => b.isWhite && b.active);
+        const speed = Core.shotSpeed(power);
+        white.vx = Math.cos(angle) * speed;
+        white.vy = Math.sin(angle) * speed;
+        const events = [];
+        let steps = 0;
+        while (steps < 3000 && Core.anyMoving(balls)) {
+            events.length = 0;
+            Core.stepPhysics(balls, state.cfg, events);
+            steps++;
+            for (const ev of events) {
+                if (ev.type === "pocket" && ev.ball.number === number) return ev.pocketIndex === k;
+            }
+        }
+        return false;
+    }
+
+    // Demi-largeur (rad) jusqu'où l'on peut dévier dans un sens en réussissant encore
+    function* edge(state, c, power, dir, counter) {
+        const MAX = 0.06;
+        let step = 0.0015, good = 0, bad = null;
+        while (true) {
+            const t = Math.min(good + step, MAX);
+            const ok = potTest(state, c.number, c.k, c.angle + dir * t, power);
+            counter.sims++;
+            yield;
+            if (ok) {
+                good = t;
+                if (t >= MAX) return MAX;
+                step *= 2;
+            } else { bad = t; break; }
+        }
+        for (let i = 0; i < 4; i++) {
+            const mid = (good + bad) / 2;
+            const ok = potTest(state, c.number, c.k, c.angle + dir * mid, power);
+            counter.sims++;
+            yield;
+            if (ok) good = mid; else bad = mid;
+        }
+        return good;
+    }
+
+    // Fenêtre d'angles qui réussit : renvoie l'angle central et p pour l'erreur sigma
+    function* scanWindow(state, c, sigma, counter) {
+        let power = c.power;
+        let ok = potTest(state, c.number, c.k, c.angle, power);
+        counter.sims++;
+        yield;
+        if (!ok) {
+            power = Math.min(1, power + 0.2);
+            ok = potTest(state, c.number, c.k, c.angle, power);
+            counter.sims++;
+            yield;
+            if (!ok) return null;
+        }
+        const lo = yield* edge(state, c, power, -1, counter);
+        const hi = yield* edge(state, c, power, +1, counter);
+        const half = (lo + hi) / 2;
+        const mid = c.angle + (hi - lo) / 2;
+        return { angle: mid, power, half, p: erf(half / (sigma * Math.SQRT2)) };
+    }
+
+    /* ----- Évaluation d'un état final ----- */
+
+    function remainingPoints(balls) {
+        let sum = 0;
+        for (const b of balls) {
+            if (!b.active) continue;
+            if (b.number >= 9 && b.number <= 15) sum += b.number;
+            else if (b.number === 8) sum += 8;
+        }
+        return sum;
+    }
+
+    // Les rayées restantes valent des points pour le propriétaire de leur poche (la plus proche)
+    function potential(balls, pockets, cfg, me) {
+        const opp = Core.opponent(me);
+        let phi = 0;
+        for (const b of balls) {
+            if (!b.active || b.number < 9 || b.number > 15) continue;
+            const cx = b.x + RADIUS, cy = b.y + RADIUS;
+            let best = -1, bestD = Infinity;
+            for (let k = 0; k < cfg.pockets.length; k++) {
+                if (Core.getEightLock(pockets[k])) continue;
+                const d = Math.hypot(cx - cfg.pockets[k].x, cy - cfg.pockets[k].y);
+                if (d < bestD) { bestD = d; best = k; }
+            }
+            if (best < 0) continue;
+            const owner = Core.getOwner(pockets[best]);
+            phi += owner === me ? b.number : owner === opp ? -b.number : 0;
+        }
+        return phi;
+    }
+
+    // Menace : meilleure espérance de gain de l'adversaire au tir suivant
+    function threat(balls, pockets, cfg, opp, sigmaOpp, free, lambda) {
+        let best = 0;
+        const white = balls.find(b => b.isWhite && b.active);
+        if (free || !white) {
+            for (const c of freeShots(balls, pockets, cfg, opp, sigmaOpp, lambda)) best = Math.max(best, c.pGeo * c.Gs);
+        } else {
+            const W = { x: white.x + RADIUS, y: white.y + RADIUS };
+            for (const c of directCandidates(balls, pockets, cfg, opp, W, sigmaOpp, false, lambda)) {
+                if (c.Gs > 0) best = Math.max(best, c.pGeo * c.Gs);
+            }
+        }
+        return best;
+    }
+
+    // Utilité (probabilité de gagner estimée) d'un état après tir
+    function valueAfter(r, ctx) {
+        const { cfg, me, level } = ctx;
+        const opp = Core.opponent(me);
+        const D = Core.playerScore(r.pockets, me) - Core.playerScore(r.pockets, opp);
+        if (Core.allCleared(r.balls)) return D > 0 ? 1 : D < 0 ? 0 : 0.5;
+        const phi = potential(r.balls, r.pockets, cfg, me);
+        const T = threat(r.balls, r.pockets, cfg, opp, level.sigmaOpp, r.scratch, level.lambda);
+        const S = D + level.lambda * phi - level.mu * T;
+        const scale = 6 + remainingPoints(r.balls) / 6;
+        return sigmoid(S / scale);
+    }
+
+    /* ----- Tirer dans le tas ----- */
+
+    function scatterCandidates(balls, W) {
+        const targets = balls.filter(b => b.active && !b.isWhite);
+        if (!targets.length) return [];
+        let nearest = targets[0], nd = Infinity, sx = 0, sy = 0;
+        for (const b of targets) {
+            const cx = b.x + RADIUS, cy = b.y + RADIUS;
+            const d = Math.hypot(cx - W.x, cy - W.y);
+            if (d < nd) { nd = d; nearest = b; }
+            sx += cx; sy += cy;
+        }
+        const a1 = Math.atan2(nearest.y + RADIUS - W.y, nearest.x + RADIUS - W.x);
+        const a2 = Math.atan2(sy / targets.length - W.y, sx / targets.length - W.x);
+        const angles = [];
+        for (const base of [a1, a2]) {
+            for (const off of [-4, 0, 4]) {
+                const a = base + off * DEG;
+                if (!angles.some(x => Math.abs(x - a) < 1.0 * DEG)) angles.push(a);
+            }
+        }
+        const out = [];
+        for (const angle of angles) for (const power of [0.65, 0.85, 1.0]) out.push({ angle, power, scatter: true });
+        return out;
+    }
+
+    /* ----- Plan d'un tir (générateur : cède régulièrement la main) ----- */
+
+    function* planShot(ctx) {
+        const { balls, pockets, cfg, me, level } = ctx;
+        const rng = ctx.rng || makeRng((Math.random() * 4294967296) >>> 0);
+        const counter = { sims: 0 };
+        const state = { balls, pockets, cfg };
+        const white = balls.find(b => b.isWhite && b.active);
+        const W = { x: white.x + RADIUS, y: white.y + RADIUS };
+        const info = { sims: 0, candidates: 0, scanned: 0, scatter: false, bestP: 0 };
+
+        // 1. candidats directs, classés par espérance rapide p·G
+        const direct = directCandidates(balls, pockets, cfg, me, W, level.sigma, false, level.lambda).filter(c => c.Gs > 0);
+        direct.sort((a, b) => b.pGeo * b.Gs - a.pGeo * a.Gs);
+        info.candidates = direct.length;
+
+        // 2. p mesuré par balayage d'angle pour les meilleurs
+        const scanned = [];
+        for (const c of direct.slice(0, level.scanCount)) {
+            const res = yield* scanWindow(state, c, level.sigma, counter);
+            if (res) scanned.push({ ...c, angle: res.angle, power: res.power, p: res.p, half: res.half });
+        }
+        scanned.sort((a, b) => b.p * b.Gs - a.p * a.Gs);
+        info.scanned = scanned.length;
+        info.bestP = scanned.length ? Math.max(...scanned.map(c => c.p)) : 0;
+
+        // 3. aucun tir assez fiable : on ajoute les tirs « dans le tas »
+        const scatter = (!scanned.length || info.bestP < level.scatterThreshold) ? scatterCandidates(balls, W) : [];
+        info.scatter = scatter.length > 0;
+
+        // Finalistes (chaque tir direct avec trois puissances, qui changent la position finale de la blanche)
+        const finalists = [];
+        for (const c of scanned.slice(0, level.finalists)) {
+            const powers = [c.power];
+            for (const extra of [Math.min(1, c.power + 0.22), 1.0]) {
+                if (powers.every(p => Math.abs(p - extra) > 0.06)) powers.push(extra);
+            }
+            for (const power of powers) finalists.push({ ...c, power, kind: "pot" });
+        }
+        for (const s of scatter) finalists.push({ ...s, kind: "scatter", p: 0, G: 0, Gs: 0 });
+
+        // 4. évaluation
+        const samples = level.samples;
+        const zs = [];
+        const n = Math.max(samples, scatter.length ? 8 : 0);
+        for (let i = 0; i < n; i++) zs.push({ a: gauss(rng), b: gauss(rng) });
+
+        for (const f of finalists) {
+            if (n > 0 && (samples > 0 || f.kind === "scatter")) {
+                let sum = 0;
+                for (const z of zs) {
+                    const angle = f.angle + z.a * level.sigma;
+                    const power = clamp(f.power * (1 + z.b * level.sigmaPower), 0.05, 1);
+                    const r = Core.simulateShot(balls, pockets, cfg, me, angle, power);
+                    counter.sims++;
+                    sum += valueAfter(r, { cfg, me, level });
+                    yield;
+                }
+                f.U = sum / zs.length;
+                f.points = false;
+            } else {
+                f.U = f.p * f.Gs; // niveau facile : espérance de gain immédiat
+                f.points = true;
+            }
+        }
+
+        // 5. choix
+        let choice;
+        const points = finalists.filter(f => f.points);
+        const sims = finalists.filter(f => !f.points);
+        if (sims.length) {
+            choice = sims.reduce((a, b) => (b.U > a.U ? b : a));
+        } else if (level.tau > 0 && points.length) {
+            const mx = Math.max(...points.map(f => f.U));
+            const w = points.map(f => Math.exp((f.U - mx) / level.tau));
+            let r = rng() * w.reduce((a, b) => a + b, 0);
+            choice = points[points.length - 1];
+            for (let i = 0; i < points.length; i++) { r -= w[i]; if (r <= 0) { choice = points[i]; break; } }
+        } else if (points.length) {
+            choice = points.reduce((a, b) => (b.U > a.U ? b : a));
+        } else {
+            // sécurité : tir au centre du tas
+            const s = scatterCandidates(balls, W);
+            choice = { ...s[Math.floor(rng() * s.length)], kind: "scatter", U: 0 };
+        }
+        info.sims = counter.sims;
+        return { angle: choice.angle, power: choice.power, kind: choice.kind, target: choice.number || null, pocket: choice.k === undefined ? null : choice.k, p: choice.p || 0, U: choice.U, info };
+    }
+
+    /* ----- Placement de la blanche (balle en main) ----- */
+
+    function planPlacement(ctx) {
+        const { balls, pockets, cfg, me, level } = ctx;
+        const shots = freeShots(balls, pockets, cfg, me, level.sigma, level.lambda);
+        shots.sort((a, b) => b.pGeo * b.Gs - a.pGeo * a.Gs);
+        if (shots.length && shots[0].pGeo * shots[0].Gs > 0.2) {
+            const s = shots[0];
+            return { x: s.white.x, y: s.white.y, reason: "tir droit", target: s.number, pocket: s.k };
+        }
+        // Sinon : zone de départ à gauche, puis recherche d'une place libre
+        const tries = [[cfg.width * 0.25, cfg.height / 2], [cfg.width * 0.2, cfg.height * 0.3], [cfg.width * 0.2, cfg.height * 0.7], [cfg.width * 0.5, cfg.height / 2], [cfg.width * 0.7, cfg.height / 2]];
+        for (const [x, y] of tries) if (validWhiteSpot(x, y, balls, cfg, null)) return { x, y, reason: "zone libre" };
+        for (let x = 60; x < cfg.width - 60; x += 40) {
+            for (let y = 60; y < cfg.height - 60; y += 40) if (validWhiteSpot(x, y, balls, cfg, null)) return { x, y, reason: "balayage" };
+        }
+        return { x: cfg.width / 2, y: cfg.height / 2, reason: "centre" };
+    }
+
+    // Erreur d'exécution : l'ordi n'est pas parfait (même sigma que pour sa planification)
+    function applyExecutionNoise(plan, level, rng) {
+        return {
+            angle: plan.angle + gauss(rng) * level.sigma,
+            power: clamp(plan.power * (1 + gauss(rng) * level.sigmaPower), 0.05, 1)
+        };
+    }
+
+    return { LEVELS, makeRng, gauss, planShot, planPlacement, applyExecutionNoise, directCandidates, freeShots, threat, potential, valueAfter, erf, quickP };
+})();
+if (typeof module !== "undefined") module.exports = TycoonAI;
+</script>
 
 <script>
 const table = document.getElementById("table");
@@ -607,7 +1435,7 @@ const cue = document.getElementById("cue");
 const powerBar = document.getElementById("powerBar");
 const instruction = document.getElementById("instruction");
 
-const BALL_SIZE = 25;
+const { BALL_SIZE, RADIUS, EIGHT_BALL_RULE, EIGHT_BALL_POINTS, getEightLock, getOwner, getScoringBalls } = TycoonCore;
 
 // Sur téléphone/tablette, les trous sont agrandis de 10 % (affichage et capture)
 const holeElements = [...document.querySelectorAll(".hole")]; // même ordre que pocketData
@@ -615,12 +1443,14 @@ const IS_TOUCH = window.matchMedia("(pointer: coarse)").matches;
 const HOLE_SCALE = IS_TOUCH ? 1.1 : 1;
 const HOLE_CAPTURE = 23 * HOLE_SCALE;
 document.body.classList.toggle("touch", IS_TOUCH);
-const RADIUS = BALL_SIZE / 2;
 
-const friction = 0.988;
-const restitution = 0.97;
 const maxPower = 1.5;
-const POWER_BOOST = 1.1; // multiplie la vitesse du tir, sans toucher à la barre de charge
+// La physique tourne à pas fixe (une image logique = 1/60 s), identique sur tous les écrans
+const STEP_MS = 16.67;
+const MAX_FRAME_MS = 50;   // au-delà, le jeu ralentit plutôt que de sauter des images
+let accumulator = 0;
+const physicsEvents = [];
+const coreConfig = TycoonCore.createConfig(table.clientWidth, table.clientHeight, HOLE_CAPTURE);
 
 let balls = [];
 let aimAngle = 0;
@@ -638,42 +1468,14 @@ let drag = null;          // tir au doigt en cours
 let placingPointer = null; // pointeur qui pose la blanche
 
 let currentPlayer = "A";
-const pocketData = Array.from({ length: 6 }, () => ({ balls: [], capital: { A: 0, B: 0 } }));
+const pocketData = TycoonCore.createPockets();
 const ballColors = { 1:"#f5d400", 2:"#1769e0", 3:"#e52222", 4:"#8228b8", 5:"#f28a13", 6:"#168b46", 7:"#7d182a", 8:"#111111", 9:"#f5d400", 10:"#1769e0", 11:"#e52222", 12:"#8228b8", 13:"#f28a13", 14:"#168b46", 15:"#7d182a" };
 
 
-/* ===== MODULE BOULE 8 EXCLUSIVE =====
-   Mettre EIGHT_BALL_RULE à false pour désactiver la règle
-   (la 8 ne compte alors ni pour la propriété ni pour les points).
-   Le joueur qui empoche la 8 devient définitivement propriétaire du trou,
-   qui ne rapporte plus que 8 points. */
-const EIGHT_BALL_RULE = true;
-const EIGHT_BALL_POINTS = 8;
-
-// Joueur qui a verrouillé le trou avec la 8, sinon null
-function getEightLock(data) {
-    if (!EIGHT_BALL_RULE) return null;
-    const eight = data.balls.find(item => item.number === 8);
-    return eight ? eight.player : null;
-}
-/* ===== FIN DU MODULE ===== */
-
-function getOwner(data) {
-    const lock = getEightLock(data);
-    if (lock) return lock;
-    if (data.capital.A > data.capital.B) return "A";
-    if (data.capital.B > data.capital.A) return "B";
-    return "Neutre";
-}
-function ballNumber(ball) {
-    const numberNode = ball.element.querySelector(".number");
-    return numberNode ? Number(numberNode.textContent) : null;
-}
+/* Règles de scoring : voir le noyau (TycoonCore) ci-dessus.
+   Le module « boule 8 exclusive » s'y trouve : EIGHT_BALL_RULE = false pour le désactiver. */
 function getPlayerScore(player) {
-    return pocketData
-        .filter(data => getOwner(data) === player)
-        .flatMap(getScoringBalls)
-        .reduce((sum, item) => sum + item.points, 0);
+    return TycoonCore.playerScore(pocketData, player);
 }
 
 /* ===== COMPTEURS DÉFILANTS ===== */
@@ -775,43 +1577,25 @@ function renderPocketPanels() {
     const banner = document.getElementById("turnBanner");
     banner.classList.toggle("turn-B", !gameOver && currentPlayer === "B");
     banner.classList.toggle("turn-over", gameOver);
-    banner.textContent = gameOver ? "Partie terminée" : placementMode ? (document.body.classList.contains("compact") ? "Blanche : " + currentPlayer : "Placement de la blanche — Tour de " + currentPlayer) : "Tour de " + currentPlayer;
+    banner.textContent = gameOver ? "Partie terminée" : placementMode ? (document.body.classList.contains("compact") ? "Blanche : " + shortName(currentPlayer) : "Placement de la blanche — " + turnLabel(currentPlayer)) : turnLabel(currentPlayer);
     renderScoreboard();
 }
-function recordPocket(ball, pocketIndex) {
-    if (ball.isWhite) return;
-    const number = ballNumber(ball);
-    if (!number) return;
-    const data = pocketData[pocketIndex];
-    const ownerBefore = getOwner(data);
-    const eightHere = getEightLock(data) !== null; // la 8 est déjà dans ce trou
-    const stake = getScoringBalls(data).reduce((sum, item) => sum + item.points, 0);
-    data.balls.push({ number, player: currentPlayer });
-    if (number >= 1 && number <= 7) data.capital[currentPlayer] += number;
+// Réaction de l'affichage à un événement de physique (empochage d'une boule)
+function handlePhysicsEvent(event) {
+    event.ball.element.style.display = "none";
+    const outcome = TycoonCore.applyEvent(pocketData, event, currentPlayer);
+    if (!outcome) return;
+    if (outcome.type === "scratch") {
+        scratchPending = true;
+        announce("scratch");
+        return;
+    }
     shotCount++;
-
-    // Vol : le trou change de propriétaire alors qu'il rapportait des points
-    const stolen = ownerBefore !== "Neutre" && getOwner(data) !== ownerBefore && stake > 0;
-    if (stolen) announce("steal");
-    else if (number === 8 && EIGHT_BALL_RULE) announce("jackpot");
-    else if (eightHere) announce("deadball");
-    // Cadeau : une rayée dans une poche qui appartient à l'adversaire lui rapporte des points
-    else if (number >= 9 && number <= 15 && ownerBefore !== "Neutre" && ownerBefore !== currentPlayer) announce("gift");
+    if (outcome.kind) announce(outcome.kind);
     renderPocketPanels();
 }
 
 /* FIN DE PARTIE */
-
-// Boules qui rapportent des points au propriétaire d'un trou
-function getScoringBalls(data) {
-    if (getEightLock(data)) {
-        return data.balls.filter(item => item.number === 8).map(item => ({ ...item, points: EIGHT_BALL_POINTS }));
-    }
-    return data.balls
-        .filter(item => item.number >= 9 && item.number <= 15)
-        .sort((a, b) => a.number - b.number)
-        .map(item => ({ ...item, points: item.number }));
-}
 
 // Position de chaque trou sur l'icône, dans l'ordre des index
 const pocketIconPositions = [[0, 0], [50, 0], [100, 0], [0, 100], [50, 100], [100, 100]];
@@ -826,7 +1610,7 @@ function showEndWindow() {
     const scores = { A: getPlayerScore("A"), B: getPlayerScore("B") };
     const title = document.getElementById("endTitle");
     const winner = scores.A > scores.B ? "A" : scores.B > scores.A ? "B" : null;
-    title.textContent = winner ? "Victoire du joueur " + winner + " !" : "Égalité !";
+    title.textContent = winner ? (aiEnabled && winner === aiPlayer ? "Victoire d'Espasibot !" : "Victoire du joueur " + winner + " !") : "Égalité !";
     title.className = "end-title" + (winner ? " winner-" + winner : "");
 
     document.getElementById("endColumns").innerHTML = ["A", "B"].map(player => {
@@ -837,7 +1621,7 @@ function showEndWindow() {
             return `<div class="end-pocket">${pocketIconHTML(i)}<div class="end-balls">${scoring.map(item => miniBallHTML(item)).join("")}</div><span class="end-points">${points} pts</span></div>`;
         }).join("");
         return `<div class="end-player player-${player}">
-            <div class="end-name">Joueur ${player}</div>
+            <div class="end-name">${nameOf(player)}</div>
             <div class="end-total">${scores[player]} pts</div>
             ${rows || '<div class="end-pocket">Aucune poche possédée</div>'}
         </div>`;
@@ -874,6 +1658,8 @@ function initializeBalls() {
             active: true,
             isWhite: element.classList.contains("white-ball")
         };
+        const numberNode = element.querySelector(".number");
+        ball.number = numberNode ? Number(numberNode.textContent) : 0;
 
         balls.push(ball);
     });
@@ -882,6 +1668,12 @@ function initializeBalls() {
 function updateBall(ball) {
     ball.element.style.left = ball.x + "px";
     ball.element.style.top = ball.y + "px";
+}
+
+// Affichage entre deux images logiques (fluide sur les écrans > 60 Hz)
+function drawBallBetween(ball, alpha) {
+    ball.element.style.left = (ball.px + (ball.x - ball.px) * alpha) + "px";
+    ball.element.style.top = (ball.py + (ball.y - ball.py) * alpha) + "px";
 }
 
 /* COMMANDES : souris et tactile */
@@ -973,7 +1765,7 @@ function cancelDrag() {
 }
 
 stageBox.addEventListener("pointerdown", (e) => {
-    if (!e.isPrimary || moving || gameOver || e.button !== 0) return;
+    if (!e.isPrimary || moving || gameOver || e.button !== 0 || isAiTurn()) return;
     const mouse = e.pointerType === "mouse";
 
     if (placementMode) {
@@ -1000,7 +1792,7 @@ function aimAt(point) {
 }
 
 stageBox.addEventListener("pointermove", (e) => {
-    if (gameOver) return;
+    if (gameOver || isAiTurn()) return;
     if (placementMode) {
         if (e.pointerType === "mouse") moveWhite(toTable(e));
         else if (placingPointer === e.pointerId) { moveWhite(placementPoint(e)); updateHand(e); }
@@ -1022,6 +1814,7 @@ stageBox.addEventListener("pointermove", (e) => {
 });
 
 window.addEventListener("pointerup", (e) => {
+    if (isAiTurn()) return;
     if (placementMode) {
         if (placingPointer === e.pointerId) {
             placingPointer = null;
@@ -1152,7 +1945,7 @@ function aimLength(cx, cy, dx, dy) {
 
 function updateAimLine(centerX, centerY) {
     const line = document.getElementById("aimLine");
-    if (!IS_TOUCH) return;
+    if (!IS_TOUCH || isAiTurn()) return;
     const thickness = Math.max(2, 1.6 / boardScale); // reste fine à l'écran malgré la mise à l'échelle
     line.style.width = aimLength(centerX, centerY, Math.cos(aimAngle), Math.sin(aimAngle)) + "px";
     line.style.height = thickness + "px";
@@ -1198,6 +1991,15 @@ function updateCue() {
 /* PUISSANCE */
 
 function updatePower() {
+    if (aiCharge) {
+        // Espasibot charge son tir comme un joueur : la barre monte jusqu'à la puissance voulue
+        const elapsed = (performance.now() - aiCharge.start) / 1000;
+        power = Math.min(elapsed / maxPower, aiCharge.target);
+        powerBar.style.width = (power * 100) + "%";
+        updateCue();
+        if (power >= aiCharge.target) { aiCharge = null; aiBusy = false; shoot(); }
+        return;
+    }
     if (!charging) return;
 
     const elapsed = (performance.now() - chargeStart) / 1000;
@@ -1221,12 +2023,14 @@ function shoot() {
     const white = balls.find(b => b.isWhite && b.active);
     if (!white) return;
 
-    const speed = (3 + power * 12) * POWER_BOOST;
+    const speed = TycoonCore.shotSpeed(power);
 
     shotCount = 0;
     white.vx = Math.cos(aimAngle) * speed;
     white.vy = Math.sin(aimAngle) * speed;
 
+    balls.forEach(b => { b.px = b.x; b.py = b.y; });
+    accumulator = 0;
     moving = true;
     lastTime = 0;
 
@@ -1237,187 +2041,8 @@ function shoot() {
     instruction.textContent = "Les boules sont en mouvement...";
 }
 
-/* DÉTECTION DES POCHES */
-
-function getPockets() {
-    const w = table.clientWidth;
-    const h = table.clientHeight;
-
-    return [
-        { x: 7, y: 7 },
-        { x: w / 2, y: 7 },
-        { x: w - 7, y: 7 },
-        { x: 7, y: h - 7 },
-        { x: w / 2, y: h - 7 },
-        { x: w - 7, y: h - 7 }
-    ];
-}
-
-function checkPocket(ball) {
-    const pockets = getPockets();
-
-    const centerX = ball.x + RADIUS;
-    const centerY = ball.y + RADIUS;
-
-    for (let pocketIndex = 0; pocketIndex < pockets.length; pocketIndex++) {
-        const pocket = pockets[pocketIndex];
-        const dx = centerX - pocket.x;
-        const dy = centerY - pocket.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-
-        // Capture de la boule dans la poche
-        if (distance < HOLE_CAPTURE) {
-            if (ball.isWhite) { scratchPending = true; announce("scratch"); }
-            else recordPocket(ball, pocketIndex);
-            ball.active = false;
-            ball.element.style.display = "none";
-            ball.vx = 0;
-            ball.vy = 0;
-
-            return true;
-        }
-    }
-
-    return false;
-}
-
-/* REBOND SUR LES BANDES */
-
-function checkWalls(ball) {
-    const width = table.clientWidth;
-    const height = table.clientHeight;
-
-    if (ball.x < 0) {
-        ball.x = 0;
-        ball.vx = Math.abs(ball.vx) * restitution;
-    }
-
-    if (ball.x > width - BALL_SIZE) {
-        ball.x = width - BALL_SIZE;
-        ball.vx = -Math.abs(ball.vx) * restitution;
-    }
-
-    if (ball.y < 0) {
-        ball.y = 0;
-        ball.vy = Math.abs(ball.vy) * restitution;
-    }
-
-    if (ball.y > height - BALL_SIZE) {
-        ball.y = height - BALL_SIZE;
-        ball.vy = -Math.abs(ball.vy) * restitution;
-    }
-}
-
-/* COLLISIONS ENTRE BOULES */
-
-function checkCollisions() {
-    for (let i = 0; i < balls.length; i++) {
-        const a = balls[i];
-        if (!a.active) continue;
-
-        for (let j = i + 1; j < balls.length; j++) {
-            const b = balls[j];
-            if (!b.active) continue;
-
-            const dx = (b.x + RADIUS) - (a.x + RADIUS);
-            const dy = (b.y + RADIUS) - (a.y + RADIUS);
-
-            const distance = Math.sqrt(dx * dx + dy * dy);
-            const minDistance = BALL_SIZE;
-
-            if (distance >= minDistance || distance === 0) continue;
-
-            // Axe de collision
-            const nx = dx / distance;
-            const ny = dy / distance;
-
-            // Séparation des boules qui se chevauchent
-            const overlap = minDistance - distance;
-
-            a.x -= nx * overlap / 2;
-            a.y -= ny * overlap / 2;
-
-            b.x += nx * overlap / 2;
-            b.y += ny * overlap / 2;
-
-            // Vitesse relative sur l'axe de collision
-            const relativeVx = b.vx - a.vx;
-            const relativeVy = b.vy - a.vy;
-
-            const velocityAlongNormal =
-                relativeVx * nx + relativeVy * ny;
-
-            // Ne pas recalculer si elles s'éloignent déjà
-            if (velocityAlongNormal > 0) continue;
-
-            // Impulsion entre deux boules de même masse
-            const impulse = -(1 + restitution) * velocityAlongNormal / 2;
-
-            const impulseX = impulse * nx;
-            const impulseY = impulse * ny;
-
-            a.vx -= impulseX;
-            a.vy -= impulseY;
-
-            b.vx += impulseX;
-            b.vy += impulseY;
-        }
-    }
-}
-
-/* PHYSIQUE */
-
-function simulate(delta) {
-    // Plusieurs sous-étapes pour limiter les traversées de boules
-    const steps = 3;
-    const stepDelta = delta / steps;
-
-    for (let step = 0; step < steps; step++) {
-        // Déplacement
-        for (const ball of balls) {
-            if (!ball.active) continue;
-
-            ball.x += ball.vx * stepDelta;
-            ball.y += ball.vy * stepDelta;
-        }
-
-        // Poches avant les rebonds
-        for (const ball of balls) {
-            if (!ball.active) continue;
-            if (checkPocket(ball)) continue;
-        }
-
-        // Collisions entre boules
-        checkCollisions();
-
-        // Rebonds sur bandes
-        for (const ball of balls) {
-            if (!ball.active) continue;
-            checkWalls(ball);
-        }
-
-        // Frottement
-        const decay = Math.pow(friction, stepDelta);
-
-        for (const ball of balls) {
-            if (!ball.active) continue;
-
-            ball.vx *= decay;
-            ball.vy *= decay;
-
-            // Arrêt des petites vitesses
-            if (Math.abs(ball.vx) < 0.025) ball.vx = 0;
-            if (Math.abs(ball.vy) < 0.025) ball.vy = 0;
-        }
-    }
-
-    // Mise à jour visuelle
-    for (const ball of balls) {
-        if (ball.active) updateBall(ball);
-    }
-}
-
-/* BOUCLE DE JEU */
+/* BOUCLE DE JEU
+   La physique vient du noyau (TycoonCore.stepPhysics) et avance par pas fixes. */
 
 function animate(time) {
     requestAnimationFrame(animate);
@@ -1427,58 +2052,79 @@ function animate(time) {
     if (!moving) return;
 
     if (!lastTime) lastTime = time;
-
-    const delta = Math.min((time - lastTime) / 16.67, 2);
+    accumulator += Math.min(time - lastTime, MAX_FRAME_MS);
     lastTime = time;
 
-    simulate(delta);
+    let stopped = false;
+    while (accumulator >= STEP_MS) {
+        accumulator -= STEP_MS;
+        for (const ball of balls) { ball.px = ball.x; ball.py = ball.y; }
 
-    // Vérifier si toutes les boules sont arrêtées
-    const stillMoving = balls.some(ball =>
-        ball.active &&
-        (Math.abs(ball.vx) > 0 || Math.abs(ball.vy) > 0)
-    );
+        physicsEvents.length = 0;
+        TycoonCore.stepPhysics(balls, coreConfig, physicsEvents);
+        physicsEvents.forEach(handlePhysicsEvent);
 
-    if (!stillMoving) {
-        moving = false;
-        lastTime = 0;
-        power = 0;
-
-        // Plusieurs boules empochées d'un seul tir
-        if (shotCount >= 2) announce(shotCount === 2 ? "double" : shotCount === 3 ? "triple" : "combo");
-        shotCount = 0;
-
-        // Fin de partie : toutes les boules numérotées sont rentrées
-        if (balls.every(ball => ball.isWhite || !ball.active)) {
-            endGame();
-            return;
-        }
-
-        currentPlayer = currentPlayer === "A" ? "B" : "A";
-        if (scratchPending) {
-            scratchPending = false;
-            placementMode = true;
-            document.body.classList.add("placement-mode");
-            const white = balls.find(ball => ball.isWhite);
-            if (white) {
-                white.active = true;
-                white.x = table.clientWidth / 2 - BALL_SIZE / 2;
-                white.y = table.clientHeight / 2 - BALL_SIZE / 2;
-                white.element.style.display = "flex";
-                updateBall(white);
-            }
-            instruction.textContent = "Le joueur " + currentPlayer + (touchDevice ? " place la blanche : pose le doigt sur la table, la boule se place au-dessus · relâche pour la poser" : " place la blanche : clique où tu veux sur la table");
-        } else {
-            instruction.textContent = defaultInstruction();
-        }
-        renderPocketPanels();
-        updateCue();
+        // Toutes les boules sont arrêtées : fin du tir
+        if (!TycoonCore.anyMoving(balls)) { stopped = true; break; }
     }
+
+    if (!stopped) {
+        const alpha = accumulator / STEP_MS;
+        for (const ball of balls) {
+            if (ball.active) drawBallBetween(ball, alpha);
+        }
+        return;
+    }
+
+    accumulator = 0;
+    for (const ball of balls) {
+        if (ball.active) updateBall(ball);
+    }
+    endShot();
+}
+
+// Fin d'un tir : annonces, fin de partie ou changement de joueur
+function endShot() {
+    moving = false;
+    lastTime = 0;
+    power = 0;
+
+    // Plusieurs boules empochées d'un seul tir
+    if (shotCount >= 2) announce(shotCount === 2 ? "double" : shotCount === 3 ? "triple" : "combo");
+    shotCount = 0;
+
+    // Fin de partie : toutes les boules numérotées sont rentrées
+    if (TycoonCore.allCleared(balls)) {
+        endGame();
+        return;
+    }
+
+    currentPlayer = currentPlayer === "A" ? "B" : "A";
+    if (scratchPending) {
+        scratchPending = false;
+        placementMode = true;
+        document.body.classList.add("placement-mode");
+        const white = balls.find(ball => ball.isWhite);
+        if (white) {
+            white.active = true;
+            white.x = table.clientWidth / 2 - BALL_SIZE / 2;
+            white.y = table.clientHeight / 2 - BALL_SIZE / 2;
+            white.element.style.display = "flex";
+            updateBall(white);
+        }
+        instruction.textContent = isAiTurn() ? "Espasibot place la blanche…" : (aiEnabled ? "Tu places la blanche" : "Le joueur " + currentPlayer + " place la blanche") + (touchDevice ? " : pose le doigt sur la table, la boule se place au-dessus · relâche pour la poser" : " : clique où tu veux sur la table");
+    } else {
+        instruction.textContent = isAiTurn() ? "Espasibot réfléchit…" : defaultInstruction();
+    }
+    renderPocketPanels();
+    updateCue();
+    aiMaybePlay();
 }
 
 /* RESET */
 
 function resetGame() {
+    aiCancel();
     gameOver = false;
     clearTimeout(endTimer);
     clearEvents();
@@ -1491,6 +2137,7 @@ function resetGame() {
     moving = false;
     power = 0;
     lastTime = 0;
+    accumulator = 0;
     currentPlayer = "A";
     scratchPending = false;
     placementMode = false;
@@ -1520,6 +2167,7 @@ function resetGame() {
         defaultInstruction();
 
     updateCue();
+    if (isAiTurn()) { instruction.textContent = "Espasibot réfléchit…"; setTimeout(aiMaybePlay, 600); }
 }
 
 /* ===== MESSAGES D'ÉVÉNEMENTS ===== */
@@ -1593,12 +2241,15 @@ function buildRules() {
         ["Blanche empochée.", "L'adversaire la replace où il veut."],
         ["Fin de partie.", "Quand toutes les boules sont rentrées, le plus haut score gagne."]
     );
+    const computer = [
+        ["Espasibot.", "C'est l'ordinateur. Choisis son niveau (Facile, Normal, Difficile) et qui commence dans le menu ☰. Il joue avec les mêmes règles que toi, et peut rater."]
+    ];
     const controls = [
         ["À la souris.", "Vise avec le curseur, maintiens le clic pour charger la puissance, relâche pour tirer."],
         ["Au doigt.", "Glisse à l'opposé du tir : plus tu glisses loin, plus le tir est fort. Relâche pour tirer."]
     ];
     const list = items => "<ul>" + items.map(([lead, text]) => `<li><b>${lead}</b> ${text}</li>`).join("") + "</ul>";
-    document.getElementById("rulesBody").innerHTML = "<h3>Principe</h3>" + list(principle) + "<h3>Commandes</h3>" + list(controls);
+    document.getElementById("rulesBody").innerHTML = "<h3>Principe</h3>" + list(principle) + "<h3>Contre l'ordinateur</h3>" + list(computer) + "<h3>Commandes</h3>" + list(controls);
 }
 
 function openRules() {
@@ -1609,17 +2260,158 @@ function openRules() {
 
 function closeRules() {
     rulesOverlay.hidden = true;
-    document.getElementById("helpBtn").focus();
+    const target = modeOverlay.hidden ? "helpBtn" : "playBtn";
+    document.getElementById(target).focus();
 }
 
 // Un clic en dehors de la fenêtre la ferme aussi
 rulesOverlay.addEventListener("click", (e) => { if (e.target === rulesOverlay) closeRules(); });
+
+/* ===== NOMS DES JOUEURS ET ESPASIBOT (ORDINATEUR) ===== */
+let aiEnabled = false;
+let aiPlayer = "B";
+let aiLevelKey = "normal";
+let aiBusy = false;
+let aiToken = 0;
+let aiTimer = null;
+let aiCharge = null;
+const aiRng = TycoonAI.makeRng((Math.random() * 4294967296) >>> 0);
+
+function isAiTurn() { return aiEnabled && currentPlayer === aiPlayer && !gameOver; }
+function nameOf(player) { return aiEnabled && player === aiPlayer ? "Espasibot" : "Joueur " + player; }
+function shortName(player) { return aiEnabled && player === aiPlayer ? "Espasibot" : player; }
+function turnLabel(player) { return aiEnabled && player === aiPlayer ? "Tour d'Espasibot" : "Tour de " + player; }
+
+function applyNames() {
+    ["A", "B"].forEach(player => {
+        document.querySelector("#score-card-" + player + " .score-name").textContent = nameOf(player);
+    });
+}
+
+function aiCancel() {
+    aiToken++;
+    clearTimeout(aiTimer);
+    aiCharge = null;
+    aiBusy = false;
+}
+
+// Lance la réflexion d'Espasibot si c'est son tour et que la table est au repos
+function aiMaybePlay() {
+    if (!isAiTurn() || moving || aiBusy || !modeOverlay.hidden) return;
+    aiBusy = true;
+    const token = ++aiToken;
+    const level = TycoonAI.LEVELS[aiLevelKey];
+    instruction.textContent = placementMode ? "Espasibot place la blanche…" : "Espasibot réfléchit…";
+
+    if (placementMode) {
+        const spot = TycoonAI.planPlacement({ balls, pockets: pocketData, cfg: coreConfig, me: aiPlayer, level });
+        aiTimer = setTimeout(() => {
+            if (token !== aiToken) return;
+            placeWhite({ x: spot.x, y: spot.y });
+            instruction.textContent = "Espasibot réfléchit…";
+            aiBusy = false;
+            aiTimer = setTimeout(aiMaybePlay, 500);
+        }, 900);
+        return;
+    }
+
+    const generator = TycoonAI.planShot({ balls, pockets: pocketData, cfg: coreConfig, me: aiPlayer, level, rng: aiRng });
+    const started = performance.now();
+    const slice = () => {
+        if (token !== aiToken) return;
+        const sliceStart = performance.now();
+        let step;
+        do { step = generator.next(); } while (!step.done && performance.now() - sliceStart < 10);
+        if (!step.done) { aiTimer = setTimeout(slice, 0); return; }
+        const wait = Math.max(0, 800 - (performance.now() - started));
+        aiTimer = setTimeout(() => aiExecute(step.value, token, level), wait);
+    };
+    slice();
+}
+
+function aiExecute(plan, token, level) {
+    if (token !== aiToken) return;
+    // Espasibot n'est pas parfait : même écart-type que celui de sa planification
+    const shot = TycoonAI.applyExecutionNoise(plan, level, aiRng);
+    aimAngle = shot.angle;
+    power = 0;
+    powerBar.style.width = "0%";
+    updateCue();
+    aiTimer = setTimeout(() => {
+        if (token !== aiToken) return;
+        aiCharge = { target: shot.power, start: performance.now() };
+    }, 600);
+}
+
+/* ===== MENU : MODE DE JEU ===== */
+const modeOverlay = document.getElementById("modeOverlay");
+let menuChoice = { mode: "ai", level: "normal", first: "me" };
+let gameStarted = false;
+
+function loadMenuChoice() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("tycoonMode") || "null");
+        if (saved && (saved.mode === "two" || saved.mode === "ai")) menuChoice = { ...menuChoice, ...saved };
+    } catch (e) {}
+}
+
+function renderMenu() {
+    modeOverlay.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === menuChoice.mode)));
+    modeOverlay.querySelectorAll("[data-level]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.level === menuChoice.level)));
+    modeOverlay.querySelectorAll("[data-first]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.first === menuChoice.first)));
+    document.getElementById("aiOptions").hidden = menuChoice.mode !== "ai";
+    document.getElementById("playBtn").textContent = gameStarted ? "Nouvelle partie" : "Jouer";
+    document.getElementById("modeNote").textContent = menuChoice.mode === "ai"
+        ? "Espasibot est l'ordinateur. " + (menuChoice.first === "me" ? "Tu joues le joueur A (violet) et tu commences." : "Tu joues le joueur B (bleu) : Espasibot commence.")
+        : "Deux joueurs sur le même appareil, chacun son tour.";
+}
+
+modeOverlay.addEventListener("click", (e) => {
+    const button = e.target.closest("button[data-mode], button[data-level], button[data-first]");
+    if (!button) {
+        if (e.target === modeOverlay && gameStarted) closeMenu();
+        return;
+    }
+    if (button.dataset.mode) menuChoice.mode = button.dataset.mode;
+    if (button.dataset.level) menuChoice.level = button.dataset.level;
+    if (button.dataset.first) menuChoice.first = button.dataset.first;
+    renderMenu();
+});
+
+function openMenu() {
+    aiCancel();
+    renderMenu();
+    document.getElementById("modeClose").hidden = !gameStarted;
+    modeOverlay.hidden = false;
+    document.getElementById("playBtn").focus();
+}
+
+function closeMenu() {
+    modeOverlay.hidden = true;
+    if (isAiTurn() && !moving) setTimeout(aiMaybePlay, 300);
+}
+
+function startGame(choice) {
+    aiEnabled = choice.mode === "ai";
+    aiLevelKey = choice.level in TycoonAI.LEVELS ? choice.level : "normal";
+    aiPlayer = choice.first === "ai" ? "A" : "B";
+    gameStarted = true;
+    modeOverlay.hidden = true;
+    applyNames();
+    resetGame();
+}
+
+function startFromMenu() {
+    try { localStorage.setItem("tycoonMode", JSON.stringify(menuChoice)); } catch (e) {}
+    startGame(menuChoice);
+}
 
 /* CLAVIER */
 
 window.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !rulesOverlay.hidden) { closeRules(); return; }
     if (!rulesOverlay.hidden) return;
+    if (!modeOverlay.hidden) { if (e.key === "Escape") closeMenu(); return; }
     if (e.key.toLowerCase() === "r") {
         resetGame();
     }
@@ -1657,6 +2449,9 @@ renderPocketPanels();
 layoutBoard();
 updateCue();
 requestAnimationFrame(animate);
+loadMenuChoice();
+if (location.search.includes("nomenu")) startGame({ mode: "two", level: "normal", first: "me" });
+else openMenu();
 </script>
 
 </body>
