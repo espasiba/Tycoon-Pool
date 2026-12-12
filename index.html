@@ -403,6 +403,12 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
 .compact .turn-wrap { flex-wrap: wrap; justify-content: center; align-content: center; gap: 3px; }
 .compact .turn-banner { flex: 1 1 100%; font-size: 11px; line-height: 1.1; padding: 3px 2px; }
 .compact .help-btn, .compact .view-btn { width: 24px; height: 24px; font-size: 14px; }
+.score-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-card.renamable { cursor: pointer; }
+.score-card.renamable:hover { border-color: #888; }
+.name-window input { width: 100%; padding: 11px 12px; font-size: 18px; background: #1a1a1a; color: #fff; border: 1px solid #666; border-radius: 8px; box-sizing: border-box; }
+.name-window input:focus { outline: 2px solid #d6b17c; border-color: #d6b17c; }
+.name-error { margin-top: 8px; color: #ff8a80; font-size: 14px; }
 .mode-window h3 { margin-top: 18px; }
 }
 .choice-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -612,10 +618,10 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
         <h3>Mode de jeu</h3>
         <div class="choice-row" id="modeChoices">
             <button class="choice" type="button" data-mode="two">2 joueurs</button>
-            <button class="choice" type="button" data-mode="ai">Contre Espasibot</button>
+            <button class="choice" type="button" data-mode="ai">Contre espasi-bot 🤖</button>
         </div>
         <div id="aiOptions">
-            <h3>Niveau d'Espasibot</h3>
+            <h3>Niveau d'espasi-bot 🤖</h3>
             <div class="choice-row" id="levelChoices">
                 <button class="choice" type="button" data-level="easy">Facile</button>
                 <button class="choice" type="button" data-level="normal">Normal</button>
@@ -624,7 +630,7 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
             <h3>Qui commence ?</h3>
             <div class="choice-row" id="firstChoices">
                 <button class="choice" type="button" data-first="me">Moi</button>
-                <button class="choice" type="button" data-first="ai">Espasibot</button>
+                <button class="choice" type="button" data-first="ai">espasi-bot 🤖</button>
             </div>
         </div>
         <div class="mode-actions">
@@ -632,6 +638,22 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
             <button type="button" onclick="openRules()">Règles</button>
         </div>
         <p class="mode-note" id="modeNote"></p>
+    </div>
+</div>
+
+<div class="rules-overlay" id="nameOverlay" hidden>
+    <div class="rules-window name-window" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
+        <button class="close-btn" type="button" aria-label="Fermer" onclick="closeNameDialog()">×</button>
+        <h2 id="nameTitle">Nom du joueur</h2>
+        <form id="nameForm" autocomplete="off">
+            <input id="nameInput" type="text" maxlength="16" aria-label="Nom du joueur" spellcheck="false">
+            <p class="name-error" id="nameError" role="alert" hidden></p>
+            <div class="mode-actions">
+                <button type="submit" class="primary">Valider</button>
+                <button type="button" onclick="closeNameDialog()">Annuler</button>
+            </div>
+        </form>
+        <p class="mode-note" id="nameNote"></p>
     </div>
 </div>
 
@@ -980,9 +1002,9 @@ const TycoonAI = (() => {
     const POCKET_TOLERANCE = 20;            // largeur utile d'une poche (px), pour la formule rapide
 
     const LEVELS = {
-        easy:   { key: "easy",   label: "Facile",    sigma: 1.5 * DEG,  sigmaPower: 0.06, scanCount: 5,  finalists: 3, samples: 0,  lambda: 0.3, mu: 0.0, tau: 3, scatterThreshold: 0.20, sigmaOpp: 0.6 * DEG },
-        normal: { key: "normal", label: "Normal",    sigma: 0.5 * DEG,  sigmaPower: 0.03, scanCount: 8,  finalists: 4, samples: 10, lambda: 0.5, mu: 0.5, tau: 0, scatterThreshold: 0.12, sigmaOpp: 0.6 * DEG },
-        hard:   { key: "hard",   label: "Difficile", sigma: 0.25 * DEG, sigmaPower: 0.02, scanCount: 12, finalists: 6, samples: 16, lambda: 0.5, mu: 0.7, tau: 0, scatterThreshold: 0.12, sigmaOpp: 0.6 * DEG }
+        easy:   { key: "easy",   label: "Facile",    sigma: 1.5 * DEG,  sigmaPower: 0.06, scanCount: 5,  finalists: 3, samples: 0,  lambda: 0.3, mu: 0.0, tau: 3, scatterThreshold: 0.20, sigmaOpp: 1.2 * DEG },
+        normal: { key: "normal", label: "Normal",    sigma: 0.75 * DEG,  sigmaPower: 0.03, scanCount: 8,  finalists: 4, samples: 10, lambda: 0.5, mu: 0.5, tau: 0, scatterThreshold: 0.12, sigmaOpp: 1.2 * DEG },
+        hard:   { key: "hard",   label: "Difficile", sigma: 0.25 * DEG, sigmaPower: 0.02, scanCount: 12, finalists: 6, samples: 16, lambda: 0.5, mu: 0.7, tau: 0, scatterThreshold: 0.12, sigmaOpp: 1.2 * DEG }
     };
 
     /* ----- Outils ----- */
@@ -1444,6 +1466,8 @@ const HOLE_SCALE = IS_TOUCH ? 1.1 : 1;
 const HOLE_CAPTURE = 23 * HOLE_SCALE;
 document.body.classList.toggle("touch", IS_TOUCH);
 
+const BOT_NAME = "espasi-bot 🤖";
+const NAME_MAX = 16;
 const maxPower = 1.5;
 // La physique tourne à pas fixe (une image logique = 1/60 s), identique sur tous les écrans
 const STEP_MS = 16.67;
@@ -1610,7 +1634,7 @@ function showEndWindow() {
     const scores = { A: getPlayerScore("A"), B: getPlayerScore("B") };
     const title = document.getElementById("endTitle");
     const winner = scores.A > scores.B ? "A" : scores.B > scores.A ? "B" : null;
-    title.textContent = winner ? (aiEnabled && winner === aiPlayer ? "Victoire d'Espasibot !" : "Victoire du joueur " + winner + " !") : "Égalité !";
+    title.textContent = winner ? victoryLabel(winner) : "Égalité !";
     title.className = "end-title" + (winner ? " winner-" + winner : "");
 
     document.getElementById("endColumns").innerHTML = ["A", "B"].map(player => {
@@ -1621,7 +1645,7 @@ function showEndWindow() {
             return `<div class="end-pocket">${pocketIconHTML(i)}<div class="end-balls">${scoring.map(item => miniBallHTML(item)).join("")}</div><span class="end-points">${points} pts</span></div>`;
         }).join("");
         return `<div class="end-player player-${player}">
-            <div class="end-name">${nameOf(player)}</div>
+            <div class="end-name">${escapeHtml(nameOf(player))}</div>
             <div class="end-total">${scores[player]} pts</div>
             ${rows || '<div class="end-pocket">Aucune poche possédée</div>'}
         </div>`;
@@ -2112,9 +2136,9 @@ function endShot() {
             white.element.style.display = "flex";
             updateBall(white);
         }
-        instruction.textContent = isAiTurn() ? "Espasibot place la blanche…" : (aiEnabled ? "Tu places la blanche" : "Le joueur " + currentPlayer + " place la blanche") + (touchDevice ? " : pose le doigt sur la table, la boule se place au-dessus · relâche pour la poser" : " : clique où tu veux sur la table");
+        instruction.textContent = isAiTurn() ? BOT_NAME + " place la blanche…" : (aiEnabled ? "Tu places la blanche" : nameOf(currentPlayer) + " place la blanche") + (touchDevice ? " : pose le doigt sur la table, la boule se place au-dessus · relâche pour la poser" : " : clique où tu veux sur la table");
     } else {
-        instruction.textContent = isAiTurn() ? "Espasibot réfléchit…" : defaultInstruction();
+        instruction.textContent = isAiTurn() ? BOT_NAME + " réfléchit…" : defaultInstruction();
     }
     renderPocketPanels();
     updateCue();
@@ -2167,7 +2191,7 @@ function resetGame() {
         defaultInstruction();
 
     updateCue();
-    if (isAiTurn()) { instruction.textContent = "Espasibot réfléchit…"; setTimeout(aiMaybePlay, 600); }
+    if (isAiTurn()) { instruction.textContent = BOT_NAME + " réfléchit…"; setTimeout(aiMaybePlay, 600); }
 }
 
 /* ===== MESSAGES D'ÉVÉNEMENTS ===== */
@@ -2242,7 +2266,7 @@ function buildRules() {
         ["Fin de partie.", "Quand toutes les boules sont rentrées, le plus haut score gagne."]
     );
     const computer = [
-        ["Espasibot.", "C'est l'ordinateur. Choisis son niveau (Facile, Normal, Difficile) et qui commence dans le menu ☰. Il joue avec les mêmes règles que toi, et peut rater."]
+        [BOT_NAME + ".", "C'est l'ordinateur. Choisis son niveau (Facile, Normal, Difficile) et qui commence dans le menu ☰. Il joue avec les mêmes règles que toi, et peut rater."]
     ];
     const controls = [
         ["À la souris.", "Vise avec le curseur, maintiens le clic pour charger la puissance, relâche pour tirer."],
@@ -2278,13 +2302,22 @@ let aiCharge = null;
 const aiRng = TycoonAI.makeRng((Math.random() * 4294967296) >>> 0);
 
 function isAiTurn() { return aiEnabled && currentPlayer === aiPlayer && !gameOver; }
-function nameOf(player) { return aiEnabled && player === aiPlayer ? "Espasibot" : "Joueur " + player; }
-function shortName(player) { return aiEnabled && player === aiPlayer ? "Espasibot" : player; }
-function turnLabel(player) { return aiEnabled && player === aiPlayer ? "Tour d'Espasibot" : "Tour de " + player; }
+const customNames = { A: "", B: "" };
+function isBot(player) { return aiEnabled && player === aiPlayer; }
+function startsWithVowel(name) { return /^[aeiouyàâäéèêëîïôöùûüh]/i.test(name); }
+function deOf(name) { return startsWithVowel(name) ? "d'" + name : "de " + name; }
+function nameOf(player) { return isBot(player) ? BOT_NAME : customNames[player] || "Joueur " + player; }
+function shortName(player) { return isBot(player) ? BOT_NAME : customNames[player] || player; }
+function turnLabel(player) { return "Tour " + (isBot(player) || customNames[player] ? deOf(shortName(player)) : "de " + player); }
+function victoryLabel(player) { return isBot(player) || customNames[player] ? "Victoire " + deOf(shortName(player)) + " !" : "Victoire du joueur " + player + " !"; }
+function escapeHtml(text) { return text.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
 function applyNames() {
     ["A", "B"].forEach(player => {
-        document.querySelector("#score-card-" + player + " .score-name").textContent = nameOf(player);
+        const card = document.getElementById("score-card-" + player);
+        card.querySelector(".score-name").textContent = nameOf(player);
+        card.classList.toggle("renamable", !isBot(player));
+        if (isBot(player)) card.removeAttribute("title"); else card.title = "Clique pour changer le nom";
     });
 }
 
@@ -2301,14 +2334,14 @@ function aiMaybePlay() {
     aiBusy = true;
     const token = ++aiToken;
     const level = TycoonAI.LEVELS[aiLevelKey];
-    instruction.textContent = placementMode ? "Espasibot place la blanche…" : "Espasibot réfléchit…";
+    instruction.textContent = placementMode ? BOT_NAME + " place la blanche…" : BOT_NAME + " réfléchit…";
 
     if (placementMode) {
         const spot = TycoonAI.planPlacement({ balls, pockets: pocketData, cfg: coreConfig, me: aiPlayer, level });
         aiTimer = setTimeout(() => {
             if (token !== aiToken) return;
             placeWhite({ x: spot.x, y: spot.y });
-            instruction.textContent = "Espasibot réfléchit…";
+            instruction.textContent = BOT_NAME + " réfléchit…";
             aiBusy = false;
             aiTimer = setTimeout(aiMaybePlay, 500);
         }, 900);
@@ -2343,6 +2376,66 @@ function aiExecute(plan, token, level) {
     }, 600);
 }
 
+/* ===== NOMS PERSONNALISÉS ===== */
+const nameOverlay = document.getElementById("nameOverlay");
+const nameInput = document.getElementById("nameInput");
+const nameError = document.getElementById("nameError");
+let namePlayer = null;
+
+function normalizeName(text) {
+    return text.normalize("NFKC").replace(/\uFE0F/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+}
+const BOT_NAME_KEY = normalizeName(BOT_NAME);
+
+function loadNames() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("tycoonNames") || "null");
+        if (saved) ["A", "B"].forEach(p => {
+            if (typeof saved[p] === "string" && normalizeName(saved[p]) !== BOT_NAME_KEY) customNames[p] = Array.from(saved[p]).slice(0, NAME_MAX).join("");
+        });
+    } catch (e) {}
+}
+
+function openNameDialog(player) {
+    if (isBot(player)) return;
+    namePlayer = player;
+    document.getElementById("nameTitle").textContent = "Nom du joueur " + player;
+    document.getElementById("nameNote").textContent = "Laisse vide pour revenir à « Joueur " + player + " ». " + NAME_MAX + " caractères au maximum.";
+    nameInput.value = customNames[player];
+    nameInput.placeholder = "Joueur " + player;
+    nameError.hidden = true;
+    nameOverlay.hidden = false;
+    nameInput.focus();
+    nameInput.select();
+}
+
+function closeNameDialog() {
+    nameOverlay.hidden = true;
+    namePlayer = null;
+}
+
+document.getElementById("nameForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!namePlayer) return;
+    const value = nameInput.value.replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim();
+    if (normalizeName(value) === BOT_NAME_KEY) {
+        nameError.textContent = "Ce nom est réservé au robot : choisis-en un autre.";
+        nameError.hidden = false;
+        nameInput.focus();
+        return;
+    }
+    customNames[namePlayer] = Array.from(value.replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, "")).slice(0, NAME_MAX).join("");
+    try { localStorage.setItem("tycoonNames", JSON.stringify(customNames)); } catch (err) {}
+    closeNameDialog();
+    applyNames();
+    renderPocketPanels();
+});
+
+nameOverlay.addEventListener("click", (e) => { if (e.target === nameOverlay) closeNameDialog(); });
+["A", "B"].forEach(player => {
+    document.getElementById("score-card-" + player).addEventListener("click", () => openNameDialog(player));
+});
+
 /* ===== MENU : MODE DE JEU ===== */
 const modeOverlay = document.getElementById("modeOverlay");
 let menuChoice = { mode: "ai", level: "normal", first: "me" };
@@ -2362,7 +2455,7 @@ function renderMenu() {
     document.getElementById("aiOptions").hidden = menuChoice.mode !== "ai";
     document.getElementById("playBtn").textContent = gameStarted ? "Nouvelle partie" : "Jouer";
     document.getElementById("modeNote").textContent = menuChoice.mode === "ai"
-        ? "Espasibot est l'ordinateur. " + (menuChoice.first === "me" ? "Tu joues le joueur A (violet) et tu commences." : "Tu joues le joueur B (bleu) : Espasibot commence.")
+        ? BOT_NAME + " est l'ordinateur. " + (menuChoice.first === "me" ? "Tu joues le joueur A (violet) et tu commences." : "Tu joues le joueur B (bleu) : " + BOT_NAME + " commence.")
         : "Deux joueurs sur le même appareil, chacun son tour.";
 }
 
@@ -2409,6 +2502,7 @@ function startFromMenu() {
 /* CLAVIER */
 
 window.addEventListener("keydown", (e) => {
+    if (!nameOverlay.hidden) { if (e.key === "Escape") closeNameDialog(); return; }
     if (e.key === "Escape" && !rulesOverlay.hidden) { closeRules(); return; }
     if (!rulesOverlay.hidden) return;
     if (!modeOverlay.hidden) { if (e.key === "Escape") closeMenu(); return; }
@@ -2450,6 +2544,8 @@ layoutBoard();
 updateCue();
 requestAnimationFrame(animate);
 loadMenuChoice();
+loadNames();
+applyNames();
 if (location.search.includes("nomenu")) startGame({ mode: "two", level: "normal", first: "me" });
 else openMenu();
 </script>
