@@ -502,7 +502,9 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
 .end-player { --player: var(--player-a); border: 2px solid var(--player); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; }
 .end-player.player-B { --player: #6fc3df; }
 .end-name { color: var(--player); }
-.end-total { font-size: 30px; font-weight: bold; margin: 2px 0 10px; }
+.end-total { font-size: 30px; font-weight: bold; margin: 2px 0 6px; }
+.end-level { font-size: 13px; color: #bbb; margin-top: -2px; }
+.end-highlight { font-size: 15px; font-weight: bold; color: #ffe27a; margin: 0 0 10px; }
 .end-pocket { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #444; }
 .pocket-icon { position: relative; width: 44px; height: 26px; flex: 0 0 44px; background: #0d5a36; border: 2px solid #79502f; border-radius: 4px; }
 .pocket-icon i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #111; transform: translate(-50%, -50%); }
@@ -521,7 +523,7 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
 
 <div class="hud" id="hud">
 <div class="turn-wrap">
-    <div class="turn-banner" id="turnBanner">Tour de A</div>
+    <div class="turn-banner" id="turnBanner">À A</div>
     <button class="view-btn menu-btn" id="menuBtn" type="button" aria-label="Menu : mode de jeu et niveau" title="Mode de jeu" onclick="openMenu()"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="view-btn" id="viewBtn" type="button" aria-label="Basculer entre chiffres agrandis et affichage classique" title="Chiffres agrandis / affichage classique" aria-pressed="true" onclick="toggleView()"><svg class="ic-lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/><path d="M7.5 10h5M10 7.5v5"/></svg><svg class="ic-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button class="help-btn" id="helpBtn" type="button" aria-label="Règles du jeu" onclick="openRules()">?</button>
@@ -1501,6 +1503,7 @@ let scratchPending = false;
 let placementMode = false;
 let gameOver = false;
 let endTimer = null;
+const highlights = { A: null, B: null }; // meilleur événement marquant par joueur (écart de points induit)
 let shotCount = 0;        // boules empochées pendant le tir en cours
 let drag = null;          // tir au doigt en cours
 let placingPointer = null; // pointeur qui pose la blanche
@@ -1621,8 +1624,17 @@ function renderPocketPanels() {
 // Réaction de l'affichage à un événement de physique (empochage d'une boule)
 function handlePhysicsEvent(event) {
     event.ball.element.style.display = "none";
+    const before = getPlayerScore("A") - getPlayerScore("B");
     const outcome = TycoonCore.applyEvent(pocketData, event, currentPlayer);
     if (!outcome) return;
+    if (outcome.kind) {
+        // écart de points induit : variation de (score A − score B) ; bénéficiaire = celui dont l'avance augmente
+        const change = (getPlayerScore("A") - getPlayerScore("B")) - before;
+        const gainer = change > 0 ? "A" : change < 0 ? "B" : null;
+        if (gainer && (!highlights[gainer] || Math.abs(change) > highlights[gainer].diff)) {
+            highlights[gainer] = { kind: outcome.kind, diff: Math.abs(change) };
+        }
+    }
     if (outcome.type === "scratch") {
         scratchPending = true;
         announce("scratch");
@@ -1644,6 +1656,14 @@ function pocketIconHTML(index) {
     return `<span class="pocket-icon" role="img" aria-label="Poche ${index + 1}">${dots}</span>`;
 }
 
+const LEVEL_LABELS = { easy: "Facile", normal: "Normal", hard: "Difficile" };
+function levelText(player) { return isBot(player) ? "Niveau " + (LEVEL_LABELS[aiLevelKey] || "") : ""; }
+
+function highlightText(player) {
+    const h = highlights[player];
+    return h && EVENT_MESSAGES[h.kind] ? EVENT_MESSAGES[h.kind].text + " ±" + h.diff + " pts" : "";
+}
+
 function showEndWindow() {
     const scores = { A: getPlayerScore("A"), B: getPlayerScore("B") };
     const title = document.getElementById("endTitle");
@@ -1660,7 +1680,9 @@ function showEndWindow() {
         }).join("");
         return `<div class="end-player player-${player}">
             <div class="end-name">${escapeHtml(nameOf(player))}</div>
+            ${levelText(player) ? `<div class="end-level">${levelText(player)}</div>` : ""}
             <div class="end-total">${scores[player]} pts</div>
+            ${highlightText(player) ? `<div class="end-highlight">${escapeHtml(highlightText(player))}</div>` : ""}
             ${rows || '<div class="end-pocket">Aucune poche possédée</div>'}
         </div>`;
     }).join("");
@@ -1688,7 +1710,7 @@ function buildShareCanvas() {
         });
         const rowHeights = rows.map(r => Math.max(ICON_H, Math.ceil(r.scoring.length / perRow) * BALL_STEP) + 24);
         const bodyHeight = rows.length ? rowHeights.reduce((a, b) => a + b, 0) : 50;
-        return { player, rows, rowHeights, height: 28 + 40 + 70 + 18 + bodyHeight + 14 };
+        return { player, rows, rowHeights, height: 28 + 40 + 70 + 18 + bodyHeight + 14 + (highlightText(player) ? 40 : 0) };
     });
     const colHeight = Math.max(...columns.map(c => c.height));
     const TITLE_H = 120, FOOT_H = 84;
@@ -1740,9 +1762,13 @@ function buildShareCanvas() {
         const color = colors[col.player];
         g.strokeStyle = color; g.lineWidth = 3; roundRect(x0, y0, COL, colHeight, 18); g.stroke();
         g.textAlign = "center";
-        g.fillStyle = color; g.font = font(30); g.fillText(nameOf(col.player), x0 + COL / 2, y0 + 50);
+        g.fillStyle = color; g.font = font(30); g.fillText(nameOf(col.player) + (levelText(col.player) ? " · " + levelText(col.player).replace("Niveau ", "") : ""), x0 + COL / 2, y0 + 50);
         g.fillStyle = "#fff"; g.font = font(54, "bold"); g.fillText(scores[col.player] + " pts", x0 + COL / 2, y0 + 118);
         let y = y0 + 150;
+        if (highlightText(col.player)) {
+            g.fillStyle = "#ffe27a"; g.font = font(28, "bold"); g.fillText(highlightText(col.player), x0 + COL / 2, y + 22);
+            y += 40;
+        }
         if (!col.rows.length) {
             g.fillStyle = "#bbb"; g.font = font(24); g.fillText("Aucune poche possédée", x0 + COL / 2, y + 40);
         }
@@ -2374,6 +2400,7 @@ function resetGame() {
     placementMode = false;
     document.body.classList.remove("placement-mode");
     pocketData.forEach(data => { data.balls = []; data.capital = { A: 0, B: 0 }; });
+    highlights.A = highlights.B = null;
     setScore("A", 0, true);
     setScore("B", 0, true);
     renderPocketPanels();
@@ -2515,7 +2542,7 @@ function startsWithVowel(name) { return /^[aeiouyàâäéèêëîïôöùûüh]/
 function deOf(name) { return startsWithVowel(name) ? "d'" + name : "de " + name; }
 function nameOf(player) { return isBot(player) ? BOT_NAME : customNames[player] || "Joueur " + player; }
 function shortName(player) { return isBot(player) ? BOT_NAME : customNames[player] || player; }
-function turnLabel(player) { return "Tour " + (isBot(player) || customNames[player] ? deOf(shortName(player)) : "de " + player); }
+function turnLabel(player) { return "À " + shortName(player); }
 function victoryLabel(player) { return isBot(player) || customNames[player] ? "Victoire " + deOf(shortName(player)) + " !" : "Victoire du joueur " + player + " !"; }
 function escapeHtml(text) { return text.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
