@@ -453,6 +453,11 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
 /* AIDE À LA VISÉE (téléphone) */
 .aim-line { position: absolute; display: none; background: #ffffffc4; border-radius: 1px; box-shadow: 0 0 3px #fff8; transform-origin: 0 50%; pointer-events: none; z-index: 1; }
 
+.aim-svg { position: absolute; left: 0; top: 0; display: none; pointer-events: none; z-index: 1; overflow: visible; }
+.share-btn { display: inline-flex; align-items: center; gap: 7px; }
+.share-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+.share-note { margin: 10px 0 0; min-height: 1.2em; font-size: 13px; color: #bbb; }
+
 /* TROUS AGRANDIS DE 10 % (téléphone) */
 .touch .hole { scale: 1.1; }
 
@@ -504,7 +509,7 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
 .pocket-icon i.lit { width: 11px; height: 11px; background: var(--player); box-shadow: 0 0 6px var(--player); }
 .end-balls { display: flex; flex-wrap: wrap; gap: 3px; flex: 1; }
 .end-points { font-weight: bold; white-space: nowrap; }
-.end-actions { margin-top: 18px; display: flex; justify-content: center; gap: 12px; }
+.end-actions { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 @media (max-width: 560px) { .end-columns { grid-template-columns: 1fr; } }
 
 </style>
@@ -547,6 +552,7 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
 
     <!-- AIDE À LA VISÉE -->
     <div class="aim-line" id="aimLine"></div>
+    <svg class="aim-svg" id="aimSvg" aria-hidden="true"></svg>
 
     <!-- BLANCHE -->
     <div class="ball white-ball" id="whiteBall"></div>
@@ -633,6 +639,12 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
                 <button class="choice" type="button" data-first="ai">espasi-bot 🤖</button>
             </div>
         </div>
+        <h3>Aide à la visée</h3>
+        <div class="choice-row" id="aimChoices">
+            <button class="choice" type="button" data-aim="none">Aucune</button>
+            <button class="choice" type="button" data-aim="white">Ligne Blanche</button>
+            <button class="choice" type="button" data-aim="bounce">Ligne Rebond</button>
+        </div>
         <div class="mode-actions">
             <button class="primary" id="playBtn" type="button" onclick="startFromMenu()">Jouer</button>
             <button type="button" onclick="openRules()">Règles</button>
@@ -669,7 +681,9 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
     <div class="end-window" role="dialog" aria-modal="true" aria-labelledby="endTitle">
         <h2 class="end-title" id="endTitle"></h2>
         <div class="end-columns" id="endColumns"></div>
+        <p class="share-note" id="shareNote" role="status"></p>
         <div class="end-actions">
+            <button class="share-btn" id="shareBtn" type="button" onclick="this.blur(); shareResult()" aria-label="Partager une image du résultat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Partager</button>
             <button onclick="this.blur(); resetGame()">Rejouer</button>
             <button onclick="closeEndWindow(); openMenu()">Menu</button>
             <button onclick="closeEndWindow()">Voir la table</button>
@@ -1651,7 +1665,133 @@ function showEndWindow() {
         </div>`;
     }).join("");
 
+    document.getElementById("shareNote").textContent = "";
     document.getElementById("endOverlay").hidden = false;
+}
+
+// Image de l'écran de fin, dessinée directement sur un canvas (aucune bibliothèque, marche hors ligne)
+function buildShareCanvas() {
+    const scores = { A: getPlayerScore("A"), B: getPlayerScore("B") };
+    const winner = scores.A > scores.B ? "A" : scores.B > scores.A ? "B" : null;
+    const colors = { A: "#b98cf2", B: "#6fc3df" };
+    const font = (size, weight = "normal") => `${weight} ${size}px system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`;
+    const W = 1080, PAD = 40, GAP = 24, COL = (W - 2 * PAD - GAP) / 2;
+    const BALL_R = 15, BALL_STEP = 36, ICON_W = 66, ICON_H = 39, PTS_W = 92, INNER = 18;
+    const perRow = Math.max(1, Math.floor((COL - 2 * INNER - ICON_W - PTS_W - 20) / BALL_STEP));
+
+    const columns = ["A", "B"].map(player => {
+        const rows = [];
+        pocketData.forEach((data, i) => {
+            if (getOwner(data) !== player) return;
+            const scoring = getScoringBalls(data);
+            rows.push({ index: i, scoring, points: scoring.reduce((sum, item) => sum + item.points, 0) });
+        });
+        const rowHeights = rows.map(r => Math.max(ICON_H, Math.ceil(r.scoring.length / perRow) * BALL_STEP) + 24);
+        const bodyHeight = rows.length ? rowHeights.reduce((a, b) => a + b, 0) : 50;
+        return { player, rows, rowHeights, height: 28 + 40 + 70 + 18 + bodyHeight + 14 };
+    });
+    const colHeight = Math.max(...columns.map(c => c.height));
+    const TITLE_H = 120, FOOT_H = 84;
+    const H = PAD + TITLE_H + colHeight + FOOT_H;
+
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = W * scale; canvas.height = H * scale;
+    const g = canvas.getContext("2d");
+    g.scale(scale, scale);
+
+    const roundRect = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
+    g.fillStyle = "#1c1c1c"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#242424"; roundRect(14, 14, W - 28, H - 28, 22); g.fill();
+    g.strokeStyle = "#555"; g.lineWidth = 2; g.stroke();
+
+    g.textAlign = "center"; g.textBaseline = "alphabetic";
+    g.fillStyle = winner ? colors[winner] : "#fff";
+    g.font = font(54, "bold");
+    g.fillText(document.getElementById("endTitle").textContent, W / 2, PAD + 66);
+
+    const drawBall = (cx, cy, item) => {
+        const n = item.number, color = ballColors[n] || "#ccc", stripe = n >= 9;
+        g.save();
+        g.beginPath(); g.arc(cx, cy, BALL_R, 0, Math.PI * 2); g.clip();
+        g.fillStyle = stripe ? "#fff" : color; g.fillRect(cx - BALL_R, cy - BALL_R, BALL_R * 2, BALL_R * 2);
+        if (stripe) { g.fillStyle = color; g.fillRect(cx - BALL_R, cy - BALL_R * 0.56, BALL_R * 2, BALL_R * 1.12); }
+        g.restore();
+        g.fillStyle = "#fff"; g.beginPath(); g.arc(cx, cy, BALL_R * 0.68, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#111"; g.font = font(n > 9 ? 14 : 17, "bold"); g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(String(n), cx, cy + 1);
+        g.textBaseline = "alphabetic";
+    };
+    const dots = [[0, 0], [50, 0], [100, 0], [0, 100], [50, 100], [100, 100]];
+    const drawIcon = (x, y, lit, color) => {
+        g.fillStyle = "#0d5a36"; roundRect(x, y, ICON_W, ICON_H, 5); g.fill();
+        g.strokeStyle = "#79502f"; g.lineWidth = 3; g.stroke();
+        dots.forEach(([px, py], i) => {
+            const dx = x + px / 100 * ICON_W, dy = y + py / 100 * ICON_H;
+            g.beginPath();
+            if (i === lit) { g.shadowColor = color; g.shadowBlur = 10; g.fillStyle = color; g.arc(dx, dy, 8, 0, Math.PI * 2); }
+            else { g.fillStyle = "#111"; g.arc(dx, dy, 4.5, 0, Math.PI * 2); }
+            g.fill(); g.shadowBlur = 0;
+        });
+    };
+
+    columns.forEach((col, ci) => {
+        const x0 = PAD + ci * (COL + GAP), y0 = PAD + TITLE_H;
+        const color = colors[col.player];
+        g.strokeStyle = color; g.lineWidth = 3; roundRect(x0, y0, COL, colHeight, 18); g.stroke();
+        g.textAlign = "center";
+        g.fillStyle = color; g.font = font(30); g.fillText(nameOf(col.player), x0 + COL / 2, y0 + 50);
+        g.fillStyle = "#fff"; g.font = font(54, "bold"); g.fillText(scores[col.player] + " pts", x0 + COL / 2, y0 + 118);
+        let y = y0 + 150;
+        if (!col.rows.length) {
+            g.fillStyle = "#bbb"; g.font = font(24); g.fillText("Aucune poche possédée", x0 + COL / 2, y + 40);
+        }
+        col.rows.forEach((row, ri) => {
+            g.strokeStyle = "#444"; g.lineWidth = 2;
+            g.beginPath(); g.moveTo(x0 + INNER, y); g.lineTo(x0 + COL - INNER, y); g.stroke();
+            const h = col.rowHeights[ri];
+            drawIcon(x0 + INNER, y + h / 2 - ICON_H / 2, row.index, color);
+            row.scoring.forEach((item, k) => {
+                const bx = x0 + INNER + ICON_W + 20 + BALL_R + (k % perRow) * BALL_STEP;
+                const by = y + 12 + BALL_R + Math.floor(k / perRow) * BALL_STEP + (h - 24 - Math.ceil(row.scoring.length / perRow) * BALL_STEP) / 2;
+                drawBall(bx, by, item);
+            });
+            g.textAlign = "right"; g.fillStyle = "#fff"; g.font = font(26, "bold");
+            g.fillText(row.points + " pts", x0 + COL - INNER, y + h / 2 + 9);
+            y += h;
+        });
+    });
+
+    g.textAlign = "center"; g.fillStyle = "#888"; g.font = font(24);
+    g.fillText("Billard Tycoon", W / 2, H - 44);
+    return canvas;
+}
+
+async function shareResult() {
+    const note = document.getElementById("shareNote");
+    note.textContent = "";
+    try {
+        const canvas = buildShareCanvas();
+        const blob = await new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error("canvas")), "image/png"));
+        const file = new File([blob], "billard-tycoon.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+                await navigator.share({ files: [file], title: "Billard Tycoon", text: document.getElementById("endTitle").textContent });
+                return;
+            } catch (err) {
+                if (err && err.name === "AbortError") return; // partage annulé par le joueur
+            }
+        }
+        // Pas de partage natif : on télécharge l'image
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url; link.download = "billard-tycoon.png";
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        note.textContent = "Image enregistrée dans tes téléchargements.";
+    } catch (err) {
+        note.textContent = "Impossible de créer l'image.";
+    }
 }
 
 function closeEndWindow() {
@@ -1967,9 +2107,74 @@ function aimLength(cx, cy, dx, dy) {
     return Math.max(0, t);
 }
 
+let aimAid = IS_TOUCH ? "white" : "none"; // "none" | "white" | "bounce"
+
+// Premier obstacle sur une trajectoire (centre de la blanche) : une boule ou un bord
+function rayCast(px, py, dx, dy, ignore) {
+    const W = table.clientWidth, H = table.clientHeight, D = BALL_SIZE;
+    let t = Infinity, wall = null;
+    if (dx > 1e-9) { const k = (W - RADIUS - px) / dx; if (k < t) { t = k; wall = "x"; } }
+    else if (dx < -1e-9) { const k = (RADIUS - px) / dx; if (k < t) { t = k; wall = "x"; } }
+    if (dy > 1e-9) { const k = (H - RADIUS - py) / dy; if (k < t) { t = k; wall = "y"; } }
+    else if (dy < -1e-9) { const k = (RADIUS - py) / dy; if (k < t) { t = k; wall = "y"; } }
+    let hit = { t: Math.max(0, t), ball: null, wall };
+    for (const b of balls) {
+        if (!b.active || b.isWhite || b === ignore) continue;
+        const fx = b.x + RADIUS - px, fy = b.y + RADIUS - py;
+        const proj = fx * dx + fy * dy;
+        if (proj <= 0) continue;
+        const perp2 = fx * fx + fy * fy - proj * proj;
+        if (perp2 >= D * D) continue;
+        const k = Math.max(0, proj - Math.sqrt(D * D - perp2));
+        if (k < hit.t) hit = { t: k, ball: b, wall: null };
+    }
+    return hit;
+}
+
+// Ligne Rebond : jusqu'au premier contact, puis soit la trajectoire de la boule touchée, soit le rebond contre le bord
+function drawBounceAim(cx, cy) {
+    const svg = document.getElementById("aimSvg");
+    const dx = Math.cos(aimAngle), dy = Math.sin(aimAngle);
+    const w = Math.max(2, 1.6 / boardScale);
+    const hit = rayCast(cx, cy, dx, dy, null);
+    const qx = cx + dx * hit.t, qy = cy + dy * hit.t;
+    const line = (x1, y1, x2, y2, color, dash) =>
+        `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${w * 3} ${w * 2.5}"` : ""}/>`;
+    let out = line(cx, cy, qx, qy, "#ffffffc4");
+    if (hit.ball) {
+        const ox = hit.ball.x + RADIUS, oy = hit.ball.y + RADIUS;
+        let nx = ox - qx, ny = oy - qy;
+        const len = Math.hypot(nx, ny) || 1;
+        nx /= len; ny /= len;
+        const next = rayCast(ox, oy, nx, ny, hit.ball);
+        out += `<circle cx="${qx.toFixed(1)}" cy="${qy.toFixed(1)}" r="${RADIUS - w / 2}" fill="none" stroke="#ffffffc4" stroke-width="${w}"/>`;
+        out += line(ox, oy, ox + nx * next.t, oy + ny * next.t, "#ffe27a", false);
+    } else {
+        const rx = hit.wall === "x" ? -dx : dx, ry = hit.wall === "y" ? -dy : dy;
+        const next = rayCast(qx, qy, rx, ry, null);
+        out += `<circle cx="${qx.toFixed(1)}" cy="${qy.toFixed(1)}" r="${w * 1.8}" fill="#ffe27a"/>`;
+        out += line(qx, qy, qx + rx * next.t, qy + ry * next.t, "#ffe27a", true);
+    }
+    svg.setAttribute("width", table.clientWidth);
+    svg.setAttribute("height", table.clientHeight);
+    svg.innerHTML = out;
+    svg.style.display = "block";
+}
+
 function updateAimLine(centerX, centerY) {
     const line = document.getElementById("aimLine");
-    if (!IS_TOUCH || isAiTurn()) return;
+    const svg = document.getElementById("aimSvg");
+    if (isAiTurn() || aimAid === "none") {
+        line.style.display = "none";
+        svg.style.display = "none";
+        return;
+    }
+    if (aimAid === "bounce") {
+        line.style.display = "none";
+        drawBounceAim(centerX, centerY);
+        return;
+    }
+    svg.style.display = "none";
     const thickness = Math.max(2, 1.6 / boardScale); // reste fine à l'écran malgré la mise à l'échelle
     line.style.width = aimLength(centerX, centerY, Math.cos(aimAngle), Math.sin(aimAngle)) + "px";
     line.style.height = thickness + "px";
@@ -1981,6 +2186,7 @@ function updateAimLine(centerX, centerY) {
 
 function updateCue() {
     document.getElementById("aimLine").style.display = "none";
+    document.getElementById("aimSvg").style.display = "none";
     if (moving || placementMode || gameOver) {
         cue.style.display = "none";
         return;
@@ -2060,6 +2266,7 @@ function shoot() {
 
     cue.style.display = "none";
     document.getElementById("aimLine").style.display = "none";
+    document.getElementById("aimSvg").style.display = "none";
     powerBar.style.width = "0%";
 
     instruction.textContent = "Les boules sont en mouvement...";
@@ -2438,20 +2645,24 @@ nameOverlay.addEventListener("click", (e) => { if (e.target === nameOverlay) clo
 
 /* ===== MENU : MODE DE JEU ===== */
 const modeOverlay = document.getElementById("modeOverlay");
-let menuChoice = { mode: "ai", level: "normal", first: "me" };
+let menuChoice = { mode: "ai", level: "normal", first: "me", aim: IS_TOUCH ? "white" : "none" };
 let gameStarted = false;
 
 function loadMenuChoice() {
     try {
         const saved = JSON.parse(localStorage.getItem("tycoonMode") || "null");
         if (saved && (saved.mode === "two" || saved.mode === "ai")) menuChoice = { ...menuChoice, ...saved };
+        else if (saved && ["none", "white", "bounce"].includes(saved.aim)) menuChoice.aim = saved.aim;
     } catch (e) {}
+    if (!["none", "white", "bounce"].includes(menuChoice.aim)) menuChoice.aim = IS_TOUCH ? "white" : "none";
+    aimAid = menuChoice.aim;
 }
 
 function renderMenu() {
     modeOverlay.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === menuChoice.mode)));
     modeOverlay.querySelectorAll("[data-level]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.level === menuChoice.level)));
     modeOverlay.querySelectorAll("[data-first]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.first === menuChoice.first)));
+    modeOverlay.querySelectorAll("[data-aim]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.aim === menuChoice.aim)));
     document.getElementById("aiOptions").hidden = menuChoice.mode !== "ai";
     document.getElementById("playBtn").textContent = gameStarted ? "Nouvelle partie" : "Jouer";
     document.getElementById("modeNote").textContent = menuChoice.mode === "ai"
@@ -2460,7 +2671,7 @@ function renderMenu() {
 }
 
 modeOverlay.addEventListener("click", (e) => {
-    const button = e.target.closest("button[data-mode], button[data-level], button[data-first]");
+    const button = e.target.closest("button[data-mode], button[data-level], button[data-first], button[data-aim]");
     if (!button) {
         if (e.target === modeOverlay && gameStarted) closeMenu();
         return;
@@ -2468,6 +2679,16 @@ modeOverlay.addEventListener("click", (e) => {
     if (button.dataset.mode) menuChoice.mode = button.dataset.mode;
     if (button.dataset.level) menuChoice.level = button.dataset.level;
     if (button.dataset.first) menuChoice.first = button.dataset.first;
+    if (button.dataset.aim) {
+        // l'aide à la visée s'applique tout de suite et se mémorise seule (sans valider le reste du menu)
+        menuChoice.aim = button.dataset.aim;
+        aimAid = menuChoice.aim;
+        try {
+            const saved = JSON.parse(localStorage.getItem("tycoonMode") || "null") || {};
+            saved.aim = menuChoice.aim;
+            localStorage.setItem("tycoonMode", JSON.stringify(saved));
+        } catch (err) {}
+    }
     renderMenu();
 });
 
