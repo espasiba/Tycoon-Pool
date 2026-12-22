@@ -43,11 +43,15 @@ h1 {
 
 /* TABLE */
 
+body { --felt: #0d5a36; --rail: #79502f; }
+body[data-felt="blue"] { --felt: #14507f; }
+body[data-felt="red"] { --felt: #7a1b2a; }
+body[data-felt="gold"] { --felt: #8c6a16; --rail: #c9a227; }
 .table {
     width: 900px;
     height: 480px;
-    background: #0d5a36;
-    border: 20px solid #79502f;
+    background: var(--felt);
+    border: 20px solid var(--rail);
     border-radius: 25px;
     position: relative;
     overflow: hidden;
@@ -414,6 +418,36 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
 .choice-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .choice { flex: 1 1 120px; padding: 11px 14px; border: 1px solid #555; background: #2f2f2f; color: #ddd; font-size: 15px; }
 .choice[aria-pressed="true"] { border-color: #d6b17c; background: #d6b17c33; color: #fff; }
+/* Hall du casino */
+.casino-overlay { background: #000d; }
+.casino-window { position: relative; margin: auto; width: min(640px, 100%); padding: 16px 18px 20px; border-radius: 18px; background: radial-gradient(120% 90% at 50% 0%, #34090f 0%, #150708 55%, #0a0a0a 100%); border: 2px solid #b3202c; box-shadow: 0 0 0 4px #0a0a0a, 0 0 0 6px #1f7a3d, 0 14px 50px #000c; }
+.casino-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.casino-back { padding: 7px 14px; border-radius: 999px; background: #1a1a1a; border: 1px solid #6b1a22; color: #e8c9cc; font-size: 14px; }
+.casino-wallet { padding: 6px 16px; border-radius: 999px; background: #0d2a17; border: 1px solid #1f7a3d; color: #9df0b1; font-size: 20px; white-space: nowrap; }
+.casino-wallet b { color: #fff; }
+.casino-window h2 { margin: 16px 0 8px; text-align: center; font-size: 29px; font-weight: bold; color: #ff4655; text-shadow: 0 0 16px #ff465577, 0 2px 0 #000; letter-spacing: .02em; }
+.casino-intro { margin: 0 auto 18px; max-width: 470px; text-align: center; font-size: 15px; line-height: 1.5; color: #e3dada; }
+.casino-tables { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.casino-card { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px 8px 10px; border-radius: 12px; background: #141414; border: 1px solid #3a3a3a; color: #fff; cursor: pointer; transition: transform .12s, border-color .12s, box-shadow .12s; }
+.casino-card:not(:disabled):hover { border-color: #ff4655; box-shadow: 0 0 16px #ff465544; transform: translateY(-2px); }
+.casino-card:disabled { opacity: .35; cursor: not-allowed; }
+.casino-card small { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #9a9a9a; margin-bottom: -4px; }
+.casino-card .stake { font-size: 24px; font-weight: bold; }
+.mini-table { position: relative; width: 100%; max-width: 150px; aspect-ratio: 2 / 1.1; background: var(--sw); border: 5px solid var(--sr); border-radius: 9px; box-shadow: inset 0 0 14px #0007; }
+.mini-table i { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #050505; }
+.mini-table i:nth-child(1) { left: -6px; top: -6px; } .mini-table i:nth-child(2) { left: calc(50% - 5px); top: -7px; } .mini-table i:nth-child(3) { right: -6px; top: -6px; }
+.mini-table i:nth-child(4) { left: -6px; bottom: -6px; } .mini-table i:nth-child(5) { left: calc(50% - 5px); bottom: -7px; } .mini-table i:nth-child(6) { right: -6px; bottom: -6px; }
+.mini-table::after { content: ""; position: absolute; left: 22%; top: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.mini-table::before { content: ""; position: absolute; left: 70%; top: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; background: #e8c33a; box-shadow: 7px -4px 0 #d43a3a, 7px 4px 0 #2f6fd1, 14px -8px 0 #7a3fb0, 14px 0 0 #111, 14px 8px 0 #2e9e4f; }
+.casino-warn { margin: 12px 0 0; text-align: center; font-size: 13px; color: #ffb3b8; min-height: 1em; }
+.casino-reset { margin-top: 12px; width: 100%; padding: 12px; background: #b3202c; color: #fff; font-weight: bold; border: 1px solid #ff4655; border-radius: 10px; }
+@media (max-width: 520px) { .casino-tables { grid-template-columns: repeat(2, 1fr); } .casino-window h2 { font-size: 22px; } }
+.casino-window h2 { text-wrap: balance; }
+.casino-payout { margin: 10px auto 6px; max-width: 520px; text-align: left; font-size: 14px; color: #ddd; border: 1px solid #555; border-radius: 10px; padding: 8px 14px; }
+.casino-payout .row { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+.casino-payout .total { border-top: 1px solid #555; margin-top: 4px; padding-top: 5px; font-weight: bold; font-size: 15px; }
+.casino-payout .net.pos { color: #7ee08f; }
+.casino-payout .net.neg { color: #ff8a80; }
 .mode-actions { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
 .mode-actions button { flex: 1 1 140px; padding: 12px 16px; font-size: 16px; }
 .mode-actions .primary { background: #d6b17c; color: #1a1a1a; font-weight: bold; }
@@ -506,7 +540,7 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
 .end-level { font-size: 13px; color: #bbb; margin-top: -2px; }
 .end-highlight { font-size: 15px; font-weight: bold; color: #ffe27a; margin: 0 0 10px; }
 .end-pocket { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #444; }
-.pocket-icon { position: relative; width: 44px; height: 26px; flex: 0 0 44px; background: #0d5a36; border: 2px solid #79502f; border-radius: 4px; }
+.pocket-icon { position: relative; width: 44px; height: 26px; flex: 0 0 44px; background: var(--felt); border: 2px solid #79502f; border-radius: 4px; }
 .pocket-icon i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #111; transform: translate(-50%, -50%); }
 .pocket-icon i.lit { width: 11px; height: 11px; background: var(--player); box-shadow: 0 0 6px var(--player); }
 .end-balls { display: flex; flex-wrap: wrap; gap: 3px; flex: 1; }
@@ -610,13 +644,27 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
 
 <div class="controls" id="controls">
     <span class="power-label">Puissance</span>
-    <button onclick="resetGame()">Réinitialiser (R)</button>
+    <button id="resetBtn" onclick="if (!casino) resetGame()">Réinitialiser (R)</button>
 </div>
 </div>
 
 <div class="hand-line" id="handLine" hidden></div>
 <div class="hand-cursor" id="handCursor" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24"><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15V4a2 2 0 1 1 4 0v5.5"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1" fill="none"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2" fill="none"/></svg>
+</div>
+
+<div class="rules-overlay casino-overlay" id="casinoOverlay" hidden>
+    <div class="casino-window" role="dialog" aria-modal="true" aria-labelledby="casinoTitle">
+        <div class="casino-top">
+            <button class="casino-back" type="button" onclick="closeCasinoLobby()">← Menu</button>
+            <div class="casino-wallet" aria-label="Argent possédé">💰 <b id="casinoBalance">100$</b></div>
+        </div>
+        <h2 id="casinoTitle">Bienvenue dans le Casino !</h2>
+        <p class="casino-intro">Prenez des risques et gagnez gros lors de parties de Tycoon Billard ! Vos gains dépendent de la mise de départ et de votre score, alors soyez malins et adroits</p>
+        <div class="casino-tables" id="tableList"></div>
+        <p class="casino-warn" id="casinoWarn"></p>
+        <button class="casino-reset" id="casinoReset" type="button" hidden>Recommencer avec 100$</button>
+    </div>
 </div>
 
 <div class="rules-overlay" id="modeOverlay" hidden>
@@ -627,6 +675,7 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
         <div class="choice-row" id="modeChoices">
             <button class="choice" type="button" data-mode="two">2 joueurs</button>
             <button class="choice" type="button" data-mode="ai">Contre espasi-bot 🤖</button>
+            <button class="choice" type="button" data-mode="casino">Casino 💰</button>
         </div>
         <div id="aiOptions">
             <h3>Niveau d'espasi-bot 🤖</h3>
@@ -644,8 +693,8 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
         <h3>Aide à la visée</h3>
         <div class="choice-row" id="aimChoices">
             <button class="choice" type="button" data-aim="none">Aucune</button>
-            <button class="choice" type="button" data-aim="white">Ligne Blanche</button>
-            <button class="choice" type="button" data-aim="bounce">Ligne Rebond</button>
+            <button class="choice" type="button" data-aim="white">Simple</button>
+            <button class="choice" type="button" data-aim="bounce">Rebond</button>
         </div>
         <div class="mode-actions">
             <button class="primary" id="playBtn" type="button" onclick="startFromMenu()">Jouer</button>
@@ -683,11 +732,12 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
     <div class="end-window" role="dialog" aria-modal="true" aria-labelledby="endTitle">
         <h2 class="end-title" id="endTitle"></h2>
         <div class="end-columns" id="endColumns"></div>
+        <div class="casino-payout" id="casinoPayout" hidden></div>
         <p class="share-note" id="shareNote" role="status"></p>
         <div class="end-actions">
             <button class="share-btn" id="shareBtn" type="button" onclick="this.blur(); shareResult()" aria-label="Partager une image du résultat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Partager</button>
-            <button onclick="this.blur(); resetGame()">Rejouer</button>
-            <button onclick="closeEndWindow(); openMenu()">Menu</button>
+            <button id="replayBtn" onclick="this.blur(); replayClick()">Rejouer</button>
+            <button id="endMenuBtn" onclick="closeEndWindow(); casino ? openCasinoLobby() : openMenu()">Menu</button>
             <button onclick="closeEndWindow()">Voir la table</button>
         </div>
     </div>
@@ -1020,7 +1070,11 @@ const TycoonAI = (() => {
     const LEVELS = {
         easy:   { key: "easy",   label: "Facile",    sigma: 1.5 * DEG,  sigmaPower: 0.06, scanCount: 5,  finalists: 3, samples: 0,  lambda: 0.3, mu: 0.0, tau: 3, scatterThreshold: 0.20, sigmaOpp: 1.2 * DEG },
         normal: { key: "normal", label: "Normal",    sigma: 0.75 * DEG,  sigmaPower: 0.03, scanCount: 8,  finalists: 4, samples: 10, lambda: 0.5, mu: 0.5, tau: 0, scatterThreshold: 0.12, sigmaOpp: 1.2 * DEG },
-        hard:   { key: "hard",   label: "Difficile", sigma: 0.25 * DEG, sigmaPower: 0.02, scanCount: 12, finalists: 6, samples: 16, lambda: 0.5, mu: 0.7, tau: 0, scatterThreshold: 0.12, sigmaOpp: 1.2 * DEG }
+        hard:   { key: "hard",   label: "Difficile", sigma: 0.25 * DEG, sigmaPower: 0.02, scanCount: 12, finalists: 6, samples: 16, lambda: 0.5, mu: 0.7, tau: 0, scatterThreshold: 0.12, sigmaOpp: 1.2 * DEG },
+        // Niveaux du mode Casino (en plus des trois niveaux du menu)
+        mid:    { key: "mid",    label: "Moyen",     sigma: 1.1 * DEG,  sigmaPower: 0.045, scanCount: 6,  finalists: 3, samples: 4,  lambda: 0.4, mu: 0.25, tau: 1.5, scatterThreshold: 0.15, sigmaOpp: 1.2 * DEG },
+        expert: { key: "expert", label: "Expert",    sigma: 0.15 * DEG, sigmaPower: 0.015, scanCount: 14, finalists: 7, samples: 20, lambda: 0.5, mu: 0.8, tau: 0, scatterThreshold: 0.12, sigmaOpp: 1.2 * DEG },
+        master: { key: "master", label: "Maître",    sigma: 0.08 * DEG, sigmaPower: 0.01, scanCount: 16, finalists: 8, samples: 24, lambda: 0.5, mu: 0.9, tau: 0, scatterThreshold: 0.12, sigmaOpp: 1.2 * DEG }
     };
 
     /* ----- Outils ----- */
@@ -1645,6 +1699,98 @@ function handlePhysicsEvent(event) {
     renderPocketPanels();
 }
 
+/* MODE CASINO */
+
+const CASINO_START = 100;
+const CASINO_TABLES = [
+    { m: 1,  level: "easy",   felt: "green", color: "#0d5a36" },
+    { m: 2,  level: "mid",    felt: "blue",  color: "#14507f" },
+    { m: 4,  level: "normal", felt: "red",   color: "#7a1b2a" },
+    { m: 10, level: "hard",   felt: "gold",  color: "#8c6a16" },
+    { m: 20, level: "expert", felt: "gold",  color: "#8c6a16" },
+    { m: 40, level: "master", felt: "gold",  color: "#8c6a16" }
+].map(t => ({ ...t, stake: 50 * t.m }));
+const TOTAL_POINTS = 84 + (EIGHT_BALL_RULE ? EIGHT_BALL_POINTS : 0); // rayées 9 à 15 + la 8
+let casino = null;            // partie casino en cours : { index, table, paid }
+let casinoBalance = CASINO_START;
+let feltColor = "#0d5a36";
+
+function loadCasino() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("tycoonCasino") || "null");
+        if (saved && Number.isFinite(saved.balance) && saved.balance >= 0) casinoBalance = Math.floor(saved.balance);
+    } catch (e) {}
+}
+function saveCasino() {
+    try { localStorage.setItem("tycoonCasino", JSON.stringify({ balance: casinoBalance })); } catch (e) {}
+}
+function money(n) { return (n < 0 ? "−" : "") + Math.abs(n).toLocaleString("fr-FR") + "$"; }
+
+function setFelt(name, color) {
+    const rb = document.getElementById("resetBtn");
+    if (rb) rb.hidden = !!casino;
+    document.body.dataset.felt = name || "green";
+    feltColor = color || "#0d5a36";
+}
+
+// Paiement : points × M ; le vainqueur ajoute 7 × M et toutes les boules mortes ; égalité : partage (mortes + 6) × M / 2
+function casinoPayout(pointsMe, pointsOther, M) {
+    const dead = Math.max(0, TOTAL_POINTS - pointsMe - pointsOther);
+    const lines = [{ label: "Points : " + pointsMe + " × " + M, amount: pointsMe * M }];
+    if (pointsMe > pointsOther) {
+        lines.push({ label: "Bonus de victoire : 7 × " + M, amount: 7 * M });
+        lines.push({ label: "Boules mortes : " + dead + " × " + M, amount: dead * M });
+    } else if (pointsMe === pointsOther) {
+        lines.push({ label: "Égalité, part du bonus et des boules mortes : (" + dead + " + 6) ÷ 2 × " + M, amount: Math.floor((dead + 6) * M / 2) });
+    }
+    return { lines, total: lines.reduce((sum, l) => sum + l.amount, 0), dead };
+}
+
+function humanPlayer() { return aiPlayer === "A" ? "B" : "A"; }
+
+function settleCasino() {
+    if (!casino || casino.paid) return;
+    casino.paid = true;
+    const me = humanPlayer(), other = me === "A" ? "B" : "A";
+    casino.result = casinoPayout(getPlayerScore(me), getPlayerScore(other), casino.table.m);
+    casino.before = casinoBalance;
+    casinoBalance += casino.result.total;
+    saveCasino();
+}
+
+function startCasinoTable(index) {
+    const table = CASINO_TABLES[index];
+    if (!table || casinoBalance < table.stake) return;
+    casinoBalance -= table.stake;
+    saveCasino();
+    casino = { index, table, paid: false };
+    aiEnabled = true;
+    aiLevelKey = table.level;
+    aiPlayer = Math.random() < 0.5 ? "A" : "B";
+    gameStarted = true;
+    menuChoice.mode = "casino";
+    try { localStorage.setItem("tycoonMode", JSON.stringify(menuChoice)); } catch (e) {}
+    setFelt(table.felt, table.color);
+    modeOverlay.hidden = true;
+    casinoOverlay.hidden = true;
+    applyNames();
+    resetGame();
+}
+
+function replayClick() {
+    if (casino) startCasinoTable(casino.index);
+    else resetGame();
+}
+
+function casinoEndHTML() {
+    const r = casino.result, t = casino.table;
+    const net = r.total - t.stake; // gain net = total reçu − mise
+    const rows = r.lines.map(l => `<div class="row"><span>${escapeHtml(l.label)}</span><span>${money(l.amount)}</span></div>`).join("");
+    return `<div class="row"><span>Mise de départ</span><span>${money(-t.stake)}</span></div>${rows}
+        <div class="row total"><span>Gain net</span><span class="net ${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : ""}${money(net)}</span></div>
+        <div class="row"><span>Solde</span><span>${money(casinoBalance)}</span></div>`;
+}
+
 /* FIN DE PARTIE */
 
 // Position de chaque trou sur l'icône, dans l'ordre des index
@@ -1656,7 +1802,7 @@ function pocketIconHTML(index) {
     return `<span class="pocket-icon" role="img" aria-label="Poche ${index + 1}">${dots}</span>`;
 }
 
-const LEVEL_LABELS = { easy: "Facile", normal: "Normal", hard: "Difficile" };
+const LEVEL_LABELS = { easy: "Facile", mid: "Moyen", normal: "Normal", hard: "Difficile", expert: "Expert", master: "Maître" };
 function levelText(player) { return isBot(player) ? "Niveau " + (LEVEL_LABELS[aiLevelKey] || "") : ""; }
 
 function highlightText(player) {
@@ -1687,6 +1833,20 @@ function showEndWindow() {
         </div>`;
     }).join("");
 
+    const payout = document.getElementById("casinoPayout");
+    const replay = document.getElementById("replayBtn");
+    if (casino && casino.result) {
+        payout.innerHTML = casinoEndHTML();
+        payout.hidden = false;
+        replay.textContent = "Même table (" + money(casino.table.stake) + ")";
+        replay.disabled = casinoBalance < casino.table.stake;
+        document.getElementById("endMenuBtn").textContent = "Tables";
+    } else {
+        payout.hidden = true;
+        replay.textContent = "Rejouer";
+        replay.disabled = false;
+        document.getElementById("endMenuBtn").textContent = "Menu";
+    }
     document.getElementById("shareNote").textContent = "";
     document.getElementById("endOverlay").hidden = false;
 }
@@ -1713,7 +1873,7 @@ function buildShareCanvas() {
         return { player, rows, rowHeights, height: 28 + 40 + 70 + 18 + bodyHeight + 14 + (highlightText(player) ? 40 : 0) };
     });
     const colHeight = Math.max(...columns.map(c => c.height));
-    const TITLE_H = 120, FOOT_H = 84;
+    const TITLE_H = casino && casino.result ? 134 : 120, FOOT_H = 84;
     const H = PAD + TITLE_H + colHeight + FOOT_H;
 
     const scale = 2;
@@ -1731,6 +1891,11 @@ function buildShareCanvas() {
     g.fillStyle = winner ? colors[winner] : "#fff";
     g.font = font(54, "bold");
     g.fillText(document.getElementById("endTitle").textContent, W / 2, PAD + 66);
+    if (casino && casino.result) {
+        const net = casino.result.total - casino.table.stake;
+        g.fillStyle = net >= 0 ? "#7ee08f" : "#ff8a80"; g.font = font(26, "bold");
+        g.fillText("Casino · " + (net >= 0 ? "+" : "") + money(net) + " · solde " + money(casinoBalance), W / 2, PAD + 106);
+    }
 
     const drawBall = (cx, cy, item) => {
         const n = item.number, color = ballColors[n] || "#ccc", stripe = n >= 9;
@@ -1746,7 +1911,7 @@ function buildShareCanvas() {
     };
     const dots = [[0, 0], [50, 0], [100, 0], [0, 100], [50, 100], [100, 100]];
     const drawIcon = (x, y, lit, color) => {
-        g.fillStyle = "#0d5a36"; roundRect(x, y, ICON_W, ICON_H, 5); g.fill();
+        g.fillStyle = feltColor; roundRect(x, y, ICON_W, ICON_H, 5); g.fill();
         g.strokeStyle = "#79502f"; g.lineWidth = 3; g.stroke();
         dots.forEach(([px, py], i) => {
             const dx = x + px / 100 * ICON_W, dy = y + py / 100 * ICON_H;
@@ -1826,9 +1991,10 @@ function closeEndWindow() {
 
 function endGame() {
     gameOver = true;
+    settleCasino();
     scratchPending = false;
     cue.style.display = "none";
-    instruction.textContent = "Partie terminée · Appuie sur R pour rejouer";
+    instruction.textContent = casino ? "Partie terminée" : "Partie terminée · Appuie sur R pour rejouer";
     renderPocketPanels();
     endTimer = setTimeout(showEndWindow, 1500);
 }
@@ -2502,12 +2668,17 @@ function buildRules() {
     const computer = [
         [BOT_NAME + ".", "C'est l'ordinateur. Choisis son niveau (Facile, Normal, Difficile) et qui commence dans le menu ☰. Il joue avec les mêmes règles que toi, et peut rater."]
     ];
+    const casinoRules = [
+        ["Solde.", "Tu pars avec 100$, gardés sur cet appareil."],
+        ["Tables.", "Chaque table a une mise (50$ × M) : x1 = 50$, x2 = 100$, x4 = 200$, x10 = 500$, x20 = 1000$, x40 = 2000$. Plus la mise est haute, plus " + BOT_NAME + " est fort et plus le tapis change de couleur."],
+        ["Gains.", "Ta mise est prélevée au départ. À la fin tu touches tes points × M. Le vainqueur ajoute 7 × M et tous les points des boules mortes × M. En cas d'égalité, il y a partage."]
+    ];
     const controls = [
         ["À la souris.", "Vise avec le curseur, maintiens le clic pour charger la puissance, relâche pour tirer."],
         ["Au doigt.", "Glisse à l'opposé du tir : plus tu glisses loin, plus le tir est fort. Relâche pour tirer."]
     ];
     const list = items => "<ul>" + items.map(([lead, text]) => `<li><b>${lead}</b> ${text}</li>`).join("") + "</ul>";
-    document.getElementById("rulesBody").innerHTML = "<h3>Principe</h3>" + list(principle) + "<h3>Contre l'ordinateur</h3>" + list(computer) + "<h3>Commandes</h3>" + list(controls);
+    document.getElementById("rulesBody").innerHTML = "<h3>Principe</h3>" + list(principle) + "<h3>Contre l'ordinateur</h3>" + list(computer) + "<h3>Mode Casino 💰</h3>" + list(casinoRules) + "<h3>Commandes</h3>" + list(controls);
 }
 
 function openRules() {
@@ -2564,7 +2735,7 @@ function aiCancel() {
 
 // Lance la réflexion d'Espasibot si c'est son tour et que la table est au repos
 function aiMaybePlay() {
-    if (!isAiTurn() || moving || aiBusy || !modeOverlay.hidden) return;
+    if (!isAiTurn() || moving || aiBusy || !modeOverlay.hidden || !casinoOverlay.hidden) return;
     aiBusy = true;
     const token = ++aiToken;
     const level = TycoonAI.LEVELS[aiLevelKey];
@@ -2678,12 +2849,45 @@ let gameStarted = false;
 function loadMenuChoice() {
     try {
         const saved = JSON.parse(localStorage.getItem("tycoonMode") || "null");
-        if (saved && (saved.mode === "two" || saved.mode === "ai")) menuChoice = { ...menuChoice, ...saved };
+        if (saved && (saved.mode === "two" || saved.mode === "ai" || saved.mode === "casino")) menuChoice = { ...menuChoice, ...saved };
         else if (saved && ["none", "white", "bounce"].includes(saved.aim)) menuChoice.aim = saved.aim;
     } catch (e) {}
     if (!["none", "white", "bounce"].includes(menuChoice.aim)) menuChoice.aim = IS_TOUCH ? "white" : "none";
     aimAid = menuChoice.aim;
 }
+
+const casinoOverlay = document.getElementById("casinoOverlay");
+
+function renderCasinoLobby() {
+    document.getElementById("casinoBalance").textContent = money(casinoBalance);
+    document.getElementById("tableList").innerHTML = CASINO_TABLES.map((t, i) =>
+        `<button class="casino-card" type="button" data-table="${i}"${casinoBalance < t.stake ? " disabled" : ""} aria-label="Table à ${money(t.stake)}">
+            <span class="mini-table" style="--sw:${t.color};--sr:${t.felt === "gold" ? "#c9a227" : "#79502f"}"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <small>Mise</small><span class="stake">${money(t.stake)}</span></button>`).join("");
+    document.getElementById("casinoReset").hidden = casinoBalance >= CASINO_TABLES[0].stake;
+    document.getElementById("casinoWarn").textContent = casino && gameStarted && !gameOver ? "Une partie est en cours : choisir une autre table te fait perdre ta mise." : "";
+}
+
+function openCasinoLobby() {
+    aiCancel();
+    modeOverlay.hidden = true;
+    renderCasinoLobby();
+    casinoOverlay.hidden = false;
+    const first = casinoOverlay.querySelector(".casino-card:not(:disabled)") || document.getElementById("casinoReset");
+    if (first) first.focus();
+}
+
+function closeCasinoLobby() {
+    casinoOverlay.hidden = true;
+    openMenu();
+}
+
+casinoOverlay.addEventListener("click", (e) => {
+    const button = e.target.closest("button[data-table], #casinoReset");
+    if (!button) return;
+    if (button.id === "casinoReset") { casinoBalance = CASINO_START; saveCasino(); renderCasinoLobby(); return; }
+    startCasinoTable(+button.dataset.table);
+});
 
 function renderMenu() {
     modeOverlay.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === menuChoice.mode)));
@@ -2691,8 +2895,10 @@ function renderMenu() {
     modeOverlay.querySelectorAll("[data-first]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.first === menuChoice.first)));
     modeOverlay.querySelectorAll("[data-aim]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.aim === menuChoice.aim)));
     document.getElementById("aiOptions").hidden = menuChoice.mode !== "ai";
-    document.getElementById("playBtn").textContent = gameStarted ? "Nouvelle partie" : "Jouer";
-    document.getElementById("modeNote").textContent = menuChoice.mode === "ai"
+    document.getElementById("playBtn").textContent = gameStarted && menuChoice.mode !== "casino" ? "Nouvelle partie" : "Jouer";
+        document.getElementById("modeNote").textContent = menuChoice.mode === "casino"
+        ? "Des parties à mise d'argent contre " + BOT_NAME + " : appuie sur Jouer pour entrer au casino."
+        : menuChoice.mode === "ai"
         ? BOT_NAME + " est l'ordinateur. " + (menuChoice.first === "me" ? "Tu joues le joueur A (violet) et tu commences." : "Tu joues le joueur B (bleu) : " + BOT_NAME + " commence.")
         : "Deux joueurs sur le même appareil, chacun son tour.";
 }
@@ -2733,6 +2939,9 @@ function closeMenu() {
 }
 
 function startGame(choice) {
+    if (choice.mode === "casino") { openCasinoLobby(); return; } // le casino démarre par le choix d'une table
+    casino = null;
+    setFelt("green", "#0d5a36");
     aiEnabled = choice.mode === "ai";
     aiLevelKey = choice.level in TycoonAI.LEVELS ? choice.level : "normal";
     aiPlayer = choice.first === "ai" ? "A" : "B";
@@ -2753,8 +2962,10 @@ window.addEventListener("keydown", (e) => {
     if (!nameOverlay.hidden) { if (e.key === "Escape") closeNameDialog(); return; }
     if (e.key === "Escape" && !rulesOverlay.hidden) { closeRules(); return; }
     if (!rulesOverlay.hidden) return;
+    if (!casinoOverlay.hidden) { if (e.key === "Escape") closeCasinoLobby(); return; }
     if (!modeOverlay.hidden) { if (e.key === "Escape") closeMenu(); return; }
     if (e.key.toLowerCase() === "r") {
+        if (casino) return; // pas de nouvelle partie gratuite au casino
         resetGame();
     }
 });
@@ -2791,6 +3002,7 @@ renderPocketPanels();
 layoutBoard();
 updateCue();
 requestAnimationFrame(animate);
+loadCasino();
 loadMenuChoice();
 loadNames();
 applyNames();
