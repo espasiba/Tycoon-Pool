@@ -45,7 +45,8 @@ h1 {
 
 body { --felt: #0d5a36; --rail: #79502f; }
 body[data-felt="blue"] { --felt: #14507f; }
-body[data-felt="red"] { --felt: #7a1b2a; }
+body[data-felt="red"] { --felt: #5c1424; }
+body[data-felt="steel"] { --felt: #434e58; }
 body[data-felt="gold"] { --felt: #8c6a16; --rail: #c9a227; }
 .table {
     width: 900px;
@@ -423,6 +424,11 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
 .casino-window { position: relative; margin: auto; width: min(640px, 100%); padding: 16px 18px 20px; border-radius: 18px; background: radial-gradient(120% 90% at 50% 0%, #34090f 0%, #150708 55%, #0a0a0a 100%); border: 2px solid #b3202c; box-shadow: 0 0 0 4px #0a0a0a, 0 0 0 6px #1f7a3d, 0 14px 50px #000c; }
 .casino-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .casino-back { padding: 7px 14px; border-radius: 999px; background: #1a1a1a; border: 1px solid #6b1a22; color: #e8c9cc; font-size: 14px; }
+.casino-right { display: flex; align-items: center; gap: 8px; }
+.casino-stats { padding: 5px 12px; border-radius: 999px; background: #2a0d12; border: 1px solid #b3202c; font-size: 20px; line-height: 1.3; }
+.casino-stats:hover { border-color: #ff4655; }
+.chart-box svg { display: block; width: 100%; height: auto; background: #0c0c0c; border: 1px solid #3a3a3a; border-radius: 10px; }
+.chart-summary { margin: 12px 0 0; text-align: center; font-size: 14px; color: #d9d2d2; }
 .casino-wallet { padding: 6px 16px; border-radius: 999px; background: #0d2a17; border: 1px solid #1f7a3d; color: #9df0b1; font-size: 20px; white-space: nowrap; }
 .casino-wallet b { color: #fff; }
 .casino-window h2 { margin: 16px 0 8px; text-align: center; font-size: 29px; font-weight: bold; color: #ff4655; text-shadow: 0 0 16px #ff465577, 0 2px 0 #000; letter-spacing: .02em; }
@@ -657,13 +663,27 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
     <div class="casino-window" role="dialog" aria-modal="true" aria-labelledby="casinoTitle">
         <div class="casino-top">
             <button class="casino-back" type="button" onclick="closeCasinoLobby()">← Menu</button>
-            <div class="casino-wallet" aria-label="Argent possédé">💰 <b id="casinoBalance">100$</b></div>
+            <div class="casino-right">
+                <div class="casino-wallet" aria-label="Argent possédé">💰 <b id="casinoBalance">100$</b></div>
+                <button class="casino-stats" id="statsBtn" type="button" aria-label="Performances" title="Performances" onclick="openStats()">📈</button>
+            </div>
         </div>
         <h2 id="casinoTitle">Bienvenue dans le Casino !</h2>
         <p class="casino-intro">Prenez des risques et gagnez gros lors de parties de Tycoon Billard ! Vos gains dépendent de la mise de départ et de votre score, alors soyez malins et adroits</p>
         <div class="casino-tables" id="tableList"></div>
         <p class="casino-warn" id="casinoWarn"></p>
         <button class="casino-reset" id="casinoReset" type="button" hidden>Recommencer avec 100$</button>
+    </div>
+</div>
+
+<div class="rules-overlay casino-overlay" id="statsOverlay" hidden>
+    <div class="casino-window" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+        <div class="casino-top">
+            <button class="casino-back" type="button" onclick="closeStats()">← Casino</button>
+        </div>
+        <h2 id="statsTitle">Performances</h2>
+        <div class="chart-box" id="chartBox"></div>
+        <p class="chart-summary" id="chartSummary"></p>
     </div>
 </div>
 
@@ -674,11 +694,11 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
         <h3>Mode de jeu</h3>
         <div class="choice-row" id="modeChoices">
             <button class="choice" type="button" data-mode="two">2 joueurs</button>
-            <button class="choice" type="button" data-mode="ai">Contre espasi-bot 🤖</button>
+            <button class="choice" type="button" data-mode="ai">Contre bot 🤖</button>
             <button class="choice" type="button" data-mode="casino">Casino 💰</button>
         </div>
         <div id="aiOptions">
-            <h3>Niveau d'espasi-bot 🤖</h3>
+            <h3>Niveau du bot 🤖</h3>
             <div class="choice-row" id="levelChoices">
                 <button class="choice" type="button" data-level="easy">Facile</button>
                 <button class="choice" type="button" data-level="normal">Normal</button>
@@ -687,7 +707,7 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
             <h3>Qui commence ?</h3>
             <div class="choice-row" id="firstChoices">
                 <button class="choice" type="button" data-first="me">Moi</button>
-                <button class="choice" type="button" data-first="ai">espasi-bot 🤖</button>
+                <button class="choice" type="button" data-first="ai">Bot 🤖</button>
             </div>
         </div>
         <h3>Aide à la visée</h3>
@@ -1536,7 +1556,7 @@ const HOLE_SCALE = IS_TOUCH ? 1.1 : 1;
 const HOLE_CAPTURE = 23 * HOLE_SCALE;
 document.body.classList.toggle("touch", IS_TOUCH);
 
-const BOT_NAME = "espasi-bot 🤖";
+const BOT_NAME = "espasibot 🤖";
 const NAME_MAX = 16;
 const maxPower = 1.5;
 // La physique tourne à pas fixe (une image logique = 1/60 s), identique sur tous les écrans
@@ -1705,24 +1725,30 @@ const CASINO_START = 100;
 const CASINO_TABLES = [
     { m: 1,  level: "easy",   felt: "green", color: "#0d5a36" },
     { m: 2,  level: "mid",    felt: "blue",  color: "#14507f" },
-    { m: 4,  level: "normal", felt: "red",   color: "#7a1b2a" },
-    { m: 10, level: "hard",   felt: "gold",  color: "#8c6a16" },
+    { m: 4,  level: "normal", felt: "red",   color: "#5c1424" },
+    { m: 10, level: "hard",   felt: "steel", color: "#434e58" },
     { m: 20, level: "expert", felt: "gold",  color: "#8c6a16" },
     { m: 40, level: "master", felt: "gold",  color: "#8c6a16" }
 ].map(t => ({ ...t, stake: 50 * t.m }));
 const TOTAL_POINTS = 84 + (EIGHT_BALL_RULE ? EIGHT_BALL_POINTS : 0); // rayées 9 à 15 + la 8
 let casino = null;            // partie casino en cours : { index, table, paid }
 let casinoBalance = CASINO_START;
+let casinoHistory = [CASINO_START]; // solde après chaque partie terminée (le point 0 est le solde de départ)
+let casinoPending = false;           // une mise est prélevée et la partie n'est pas réglée
 let feltColor = "#0d5a36";
 
 function loadCasino() {
     try {
         const saved = JSON.parse(localStorage.getItem("tycoonCasino") || "null");
         if (saved && Number.isFinite(saved.balance) && saved.balance >= 0) casinoBalance = Math.floor(saved.balance);
+        casinoHistory = Array.isArray(saved && saved.history) ? saved.history.filter(v => Number.isFinite(v) && v >= 0).slice(-500) : [];
+        if (!casinoHistory.length) casinoHistory = [casinoBalance];
+        casinoPending = !!(saved && saved.pending);
     } catch (e) {}
+    if (casinoPending) { casinoPending = false; casinoHistory.push(casinoBalance); saveCasino(); } // partie abandonnée = perdue
 }
 function saveCasino() {
-    try { localStorage.setItem("tycoonCasino", JSON.stringify({ balance: casinoBalance })); } catch (e) {}
+    try { localStorage.setItem("tycoonCasino", JSON.stringify({ balance: casinoBalance, history: casinoHistory, pending: casinoPending })); } catch (e) {}
 }
 function money(n) { return (n < 0 ? "−" : "") + Math.abs(n).toLocaleString("fr-FR") + "$"; }
 
@@ -1755,13 +1781,17 @@ function settleCasino() {
     casino.result = casinoPayout(getPlayerScore(me), getPlayerScore(other), casino.table.m);
     casino.before = casinoBalance;
     casinoBalance += casino.result.total;
+    casinoHistory.push(casinoBalance);
+    casinoPending = false;
     saveCasino();
 }
 
 function startCasinoTable(index) {
     const table = CASINO_TABLES[index];
     if (!table || casinoBalance < table.stake) return;
+    if (casinoPending) casinoHistory.push(casinoBalance); // la partie précédente a été abandonnée : elle compte comme perdue
     casinoBalance -= table.stake;
+    casinoPending = true;
     saveCasino();
     casino = { index, table, paid: false };
     aiEnabled = true;
@@ -1773,6 +1803,7 @@ function startCasinoTable(index) {
     setFelt(table.felt, table.color);
     modeOverlay.hidden = true;
     casinoOverlay.hidden = true;
+    statsOverlay.hidden = true;
     applyNames();
     resetGame();
 }
@@ -2735,7 +2766,7 @@ function aiCancel() {
 
 // Lance la réflexion d'Espasibot si c'est son tour et que la table est au repos
 function aiMaybePlay() {
-    if (!isAiTurn() || moving || aiBusy || !modeOverlay.hidden || !casinoOverlay.hidden) return;
+    if (!isAiTurn() || moving || aiBusy || !modeOverlay.hidden || !casinoOverlay.hidden || !statsOverlay.hidden) return;
     aiBusy = true;
     const token = ++aiToken;
     const level = TycoonAI.LEVELS[aiLevelKey];
@@ -2868,6 +2899,52 @@ function renderCasinoLobby() {
     document.getElementById("casinoWarn").textContent = casino && gameStarted && !gameOver ? "Une partie est en cours : choisir une autre table te fait perdre ta mise." : "";
 }
 
+const statsOverlay = document.getElementById("statsOverlay");
+
+function renderCasinoChart() {
+    const h = casinoHistory, n = h.length - 1;
+    const smax = Math.max(...h);
+    const ymax = Math.max(200, 1.1 * smax);
+    const W = 600, H = 340, L = 66, R = 18, T = 16, B = 44, pw = W - L - R, ph = H - T - B;
+    const X = i => L + (n === 0 ? 0 : i / n * pw);
+    const Y = v => T + ph - (v / ymax) * ph;
+    const steps = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000, 200000];
+    const ystep = steps.find(st => ymax / st <= 6) || steps[steps.length - 1];
+    const xstep = Math.max(1, Math.ceil(n / 8));
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Montant possédé en fonction du nombre de parties terminées">`;
+    for (let v = 0; v <= ymax + 1e-9; v += ystep) {
+        svg += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? "#777" : "#2c2c2c"}" stroke-width="1"/>`;
+        svg += `<text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" fill="#aaa" font-size="12">${money(v)}</text>`;
+    }
+    for (let i = 0; i <= n; i += xstep) {
+        svg += `<line x1="${X(i)}" x2="${X(i)}" y1="${T + ph}" y2="${T + ph + 4}" stroke="#777"/>`;
+        svg += `<text x="${X(i)}" y="${T + ph + 18}" text-anchor="middle" fill="#aaa" font-size="12">${i}</text>`;
+    }
+    svg += `<text x="${L + pw / 2}" y="${H - 6}" text-anchor="middle" fill="#888" font-size="12">Parties terminées</text>`;
+    const colorOf = i => h[i] > h[i - 1] ? "#3ddc6f" : h[i] < h[i - 1] ? "#ff4655" : "#9a9a9a";
+    for (let i = 1; i <= n; i++) {
+        svg += `<line x1="${X(i - 1)}" y1="${Y(h[i - 1])}" x2="${X(i)}" y2="${Y(h[i])}" stroke="${colorOf(i)}" stroke-width="3" stroke-linecap="round"/>`;
+    }
+    const r = n > 60 ? 2 : 4;
+    for (let i = 0; i <= n; i++) {
+        svg += `<circle cx="${X(i)}" cy="${Y(h[i])}" r="${r}" fill="#fff" stroke="${i ? colorOf(i) : "#777"}" stroke-width="2"/>`;
+    }
+    document.getElementById("chartBox").innerHTML = svg + "</svg>";
+    const net = h[n] - h[0];
+    document.getElementById("chartSummary").textContent = n + (n > 1 ? " parties" : " partie") + " · solde " + money(h[n]) + " · record " + money(smax) + " · " + (net >= 0 ? "+" : "") + money(net) + " depuis le départ";
+}
+
+function openStats() {
+    casinoOverlay.hidden = true;
+    renderCasinoChart();
+    statsOverlay.hidden = false;
+}
+
+function closeStats() {
+    statsOverlay.hidden = true;
+    openCasinoLobby();
+}
+
 function openCasinoLobby() {
     aiCancel();
     modeOverlay.hidden = true;
@@ -2885,7 +2962,7 @@ function closeCasinoLobby() {
 casinoOverlay.addEventListener("click", (e) => {
     const button = e.target.closest("button[data-table], #casinoReset");
     if (!button) return;
-    if (button.id === "casinoReset") { casinoBalance = CASINO_START; saveCasino(); renderCasinoLobby(); return; }
+    if (button.id === "casinoReset") { casinoBalance = CASINO_START; casinoHistory = [CASINO_START]; casinoPending = false; saveCasino(); renderCasinoLobby(); return; }
     startCasinoTable(+button.dataset.table);
 });
 
@@ -2962,6 +3039,7 @@ window.addEventListener("keydown", (e) => {
     if (!nameOverlay.hidden) { if (e.key === "Escape") closeNameDialog(); return; }
     if (e.key === "Escape" && !rulesOverlay.hidden) { closeRules(); return; }
     if (!rulesOverlay.hidden) return;
+    if (!statsOverlay.hidden) { if (e.key === "Escape") closeStats(); return; }
     if (!casinoOverlay.hidden) { if (e.key === "Escape") closeCasinoLobby(); return; }
     if (!modeOverlay.hidden) { if (e.key === "Escape") closeMenu(); return; }
     if (e.key.toLowerCase() === "r") {
