@@ -303,8 +303,10 @@ button:hover {
 #score-card-B .score-name { color: #6fc3df; }
 #score-card-B.active { border-color: #6fc3df; box-shadow: 0 0 0 1px #6fc3df55; }
 .score-name { color: var(--player-a); font-size: 14px; margin-bottom: 4px; }
-.score-total { display: flex; justify-content: center; align-items: baseline; gap: 6px; font-size: 30px; line-height: 1.2; font-weight: bold; font-variant-numeric: tabular-nums; }
+.score-total { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; font-size: 30px; line-height: 1.2; font-weight: bold; font-variant-numeric: tabular-nums; }
 .score-total small { font-size: .55em; font-weight: normal; }
+.score-main { grid-column: 2; display: flex; align-items: baseline; gap: 6px; }
+.crown { grid-column: 1; justify-self: end; margin-right: 7px; font-size: .62em; align-self: center; font-weight: normal; filter: drop-shadow(0 0 4px #ffd54a99); }
 
 /* Compteur à chiffres défilants */
 .odometer { display: inline-flex; height: 1.2em; overflow: hidden; }
@@ -428,6 +430,7 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
 .casino-stats { padding: 5px 12px; border-radius: 999px; background: #2a0d12; border: 1px solid #b3202c; font-size: 20px; line-height: 1.3; }
 .casino-stats:hover { border-color: #ff4655; }
 .chart-box svg { display: block; width: 100%; height: auto; background: #0c0c0c; border: 1px solid #3a3a3a; border-radius: 10px; }
+.casino-share { margin: 14px auto 0; padding: 10px 20px; background: #b3202c; color: #fff; border: 1px solid #ff4655; border-radius: 10px; font-weight: bold; }
 .chart-summary { margin: 12px 0 0; text-align: center; font-size: 14px; color: #d9d2d2; }
 .casino-wallet { padding: 6px 16px; border-radius: 999px; background: #0d2a17; border: 1px solid #1f7a3d; color: #9df0b1; font-size: 20px; white-space: nowrap; }
 .casino-wallet b { color: #fff; }
@@ -569,8 +572,8 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
     <button class="help-btn" id="helpBtn" type="button" aria-label="Règles du jeu" onclick="openRules()">?</button>
 </div>
 <div class="scoreboard" id="scoreboard">
-    <div class="score-card" id="score-card-A"><div class="score-name">Joueur A</div><div class="score-total" id="score-A"><span class="odometer" aria-hidden="true"></span><small>pts</small></div><div class="score-delta" id="delta-A"></div></div>
-    <div class="score-card" id="score-card-B"><div class="score-name">Joueur B</div><div class="score-total" id="score-B"><span class="odometer" aria-hidden="true"></span><small>pts</small></div><div class="score-delta" id="delta-B"></div></div>
+    <div class="score-card" id="score-card-A"><div class="score-name">Joueur A</div><div class="score-total" id="score-A"><span class="crown" id="crown-A" aria-hidden="true" hidden>👑</span><span class="score-main"><span class="odometer" aria-hidden="true"></span><small>pts</small></span></div><div class="score-delta" id="delta-A"></div></div>
+    <div class="score-card" id="score-card-B"><div class="score-name">Joueur B</div><div class="score-total" id="score-B"><span class="crown" id="crown-B" aria-hidden="true" hidden>👑</span><span class="score-main"><span class="odometer" aria-hidden="true"></span><small>pts</small></span></div><div class="score-delta" id="delta-B"></div></div>
 </div>
 </div>
 <div class="board" id="board">
@@ -684,6 +687,8 @@ button:focus-visible { outline: 2px solid #d6b17c; outline-offset: 2px; }
         <h2 id="statsTitle">Performances</h2>
         <div class="chart-box" id="chartBox"></div>
         <p class="chart-summary" id="chartSummary"></p>
+        <button class="share-btn casino-share" id="statsShareBtn" type="button" aria-label="Partager une image de la courbe" onclick="this.blur(); shareStats()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Partager</button>
+        <p class="share-note" id="statsShareNote" role="status" style="text-align:center"></p>
     </div>
 </div>
 
@@ -1659,6 +1664,8 @@ function renderScoreboard() {
     ["A", "B"].forEach(player => {
         setScore(player, getPlayerScore(player));
         document.getElementById("score-card-" + player).classList.toggle("active", !gameOver && currentPlayer === player);
+        const other = player === "A" ? "B" : "A";
+        document.getElementById("crown-" + player).hidden = !(getPlayerScore(player) > getPlayerScore(other)); // en tête, strictement
     });
 }
 
@@ -1989,31 +1996,66 @@ function buildShareCanvas() {
     return canvas;
 }
 
-async function shareResult() {
-    const note = document.getElementById("shareNote");
+// Partage une image : menu de partage du système si possible, sinon téléchargement
+async function sharePng(canvas, note, title, text, filename) {
     note.textContent = "";
     try {
-        const canvas = buildShareCanvas();
         const blob = await new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error("canvas")), "image/png"));
-        const file = new File([blob], "billard-tycoon.png", { type: "image/png" });
+        const file = new File([blob], filename, { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
             try {
-                await navigator.share({ files: [file], title: "Billard Tycoon", text: document.getElementById("endTitle").textContent });
+                await navigator.share({ files: [file], title, text });
                 return;
             } catch (err) {
                 if (err && err.name === "AbortError") return; // partage annulé par le joueur
             }
         }
-        // Pas de partage natif : on télécharge l'image
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        link.href = url; link.download = "billard-tycoon.png";
+        link.href = url; link.download = filename;
         document.body.appendChild(link); link.click(); link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
         note.textContent = "Image enregistrée dans tes téléchargements.";
     } catch (err) {
         note.textContent = "Impossible de créer l'image.";
     }
+}
+
+async function shareResult() {
+    const note = document.getElementById("shareNote");
+    let canvas;
+    try { canvas = buildShareCanvas(); } catch (err) { note.textContent = "Impossible de créer l'image."; return; }
+    await sharePng(canvas, note, "Billard Tycoon", document.getElementById("endTitle").textContent, "billard-tycoon.png");
+}
+
+async function shareStats() {
+    const note = document.getElementById("statsShareNote");
+    note.textContent = "";
+    let canvas;
+    try {
+        const W = 1080, PAD = 40, CW = W - 2 * PAD, CH = Math.round(CW * 340 / 600), H = PAD + 100 + CH + 130;
+        canvas = document.createElement("canvas");
+        canvas.width = W * 2; canvas.height = H * 2;
+        const g = canvas.getContext("2d");
+        g.scale(2, 2);
+        g.fillStyle = "#1c1c1c"; g.fillRect(0, 0, W, H);
+        g.fillStyle = "#150708"; g.beginPath(); g.roundRect ? g.roundRect(14, 14, W - 28, H - 28, 22) : g.rect(14, 14, W - 28, H - 28); g.fill();
+        g.strokeStyle = "#b3202c"; g.lineWidth = 3; g.stroke();
+        g.textAlign = "center";
+        g.fillStyle = "#ff4655"; g.font = 'bold 54px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+        g.fillText("Casino · Performances", W / 2, PAD + 66);
+        const svg = chartSVG().replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="${CW}" height="${CH}" `);
+        const img = new Image();
+        const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+        await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = url; });
+        URL.revokeObjectURL(url);
+        g.drawImage(img, PAD, PAD + 100, CW, CH);
+        g.fillStyle = "#e3dada"; g.font = '28px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+        g.fillText(document.getElementById("chartSummary").textContent, W / 2, PAD + 100 + CH + 52);
+        g.fillStyle = "#888"; g.font = '24px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+        g.fillText("Billard Tycoon", W / 2, PAD + 100 + CH + 100);
+    } catch (err) { note.textContent = "Impossible de créer l'image."; return; }
+    await sharePng(canvas, note, "Billard Tycoon", document.getElementById("chartSummary").textContent, "billard-tycoon-performances.png");
 }
 
 function closeEndWindow() {
@@ -2901,7 +2943,7 @@ function renderCasinoLobby() {
 
 const statsOverlay = document.getElementById("statsOverlay");
 
-function renderCasinoChart() {
+function chartSVG() {
     const h = casinoHistory, n = h.length - 1;
     const smax = Math.max(...h);
     const ymax = Math.max(200, 1.1 * smax);
@@ -2911,7 +2953,7 @@ function renderCasinoChart() {
     const steps = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000, 200000];
     const ystep = steps.find(st => ymax / st <= 6) || steps[steps.length - 1];
     const xstep = Math.max(1, Math.ceil(n / 8));
-    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Montant possédé en fonction du nombre de parties terminées">`;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Montant possédé en fonction du nombre de parties terminées"><rect width="${W}" height="${H}" fill="#0c0c0c"/><style>text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}</style>`;
     for (let v = 0; v <= ymax + 1e-9; v += ystep) {
         svg += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? "#777" : "#2c2c2c"}" stroke-width="1"/>`;
         svg += `<text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" fill="#aaa" font-size="12">${money(v)}</text>`;
@@ -2929,7 +2971,12 @@ function renderCasinoChart() {
     for (let i = 0; i <= n; i++) {
         svg += `<circle cx="${X(i)}" cy="${Y(h[i])}" r="${r}" fill="#fff" stroke="${i ? colorOf(i) : "#777"}" stroke-width="2"/>`;
     }
-    document.getElementById("chartBox").innerHTML = svg + "</svg>";
+    return svg + "</svg>";
+}
+
+function renderCasinoChart() {
+    const h = casinoHistory, n = h.length - 1, smax = Math.max(...h);
+    document.getElementById("chartBox").innerHTML = chartSVG();
     const net = h[n] - h[0];
     document.getElementById("chartSummary").textContent = n + (n > 1 ? " parties" : " partie") + " · solde " + money(h[n]) + " · record " + money(smax) + " · " + (net >= 0 ? "+" : "") + money(net) + " depuis le départ";
 }
@@ -2937,6 +2984,7 @@ function renderCasinoChart() {
 function openStats() {
     casinoOverlay.hidden = true;
     renderCasinoChart();
+    document.getElementById("statsShareNote").textContent = "";
     statsOverlay.hidden = false;
 }
 
